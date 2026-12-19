@@ -12,4 +12,6 @@ This repository preserves the computational work completed in weeks 1-4.
 | Scripts | `tools/` |
 | Deliverables | `report/` |
 
-The current project record contains 512 input candidates, 453 Ro5 violations, 59 Ro5 passes, 442 scaffold analysis candidates, 121 predicted logS candidates at the project threshold, and 159 successful docking rows. These values must be checked against the source CSV files before reuse.
+The fixed sample contains 512 valid unique molecules: 453 pass Ro5 (at most one violation), and 59 are excluded (more than one violation). There are 442 scaffold groups. The teaching example keeps one representative per group (442 molecules), with 121 passing predicted logS >= -4. The project keeps up to three per group (450 molecules), with 159 passing its separately fitted solubility model and 159 successful main docking rows. Keep these runs separate.
+
+The complete weekly record, model definitions, source locations, known discrepancies, and report regeneration rules are in `skill/screening-report/SKILL.md` and its `references/project-record.md`. Small original count, metric, activity and final REINVENT tables are preserved under `skill/screening-report/references/evidence/`. Run `python skill/screening-report/scripts/verify_evidence.py` to check local evidence consistency.

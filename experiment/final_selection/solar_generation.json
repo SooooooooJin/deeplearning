@@ -1,0 +1,55 @@
+{
+  "requested_model": "upstage/solar-pro4",
+  "fresh_session_requested": true,
+  "completed_utc": "2026-12-19T10:31:18.310948+00:00",
+  "returncode": 0,
+  "session_ids": [
+    "ses_d7225271dffefzXhFnk1GaUALE"
+  ],
+  "event_types": [
+    "step_start",
+    "text",
+    "step_finish"
+  ],
+  "step_finish": [
+    {
+      "id": "prt_28ddb21020018tYvanIcp2j3eA",
+      "reason": "stop",
+      "snapshot": "9cde7470309d526ba251afb47652570e6fb33377",
+      "messageID": "msg_28ddada34001mER8KJXA6KYvA6",
+      "sessionID": "ses_d7225271dffefzXhFnk1GaUALE",
+      "type": "step-finish",
+      "tokens": {
+        "total": 46261,
+        "input": 43984,
+        "output": 2277,
+        "reasoning": 0,
+        "cache": {
+          "write": 0,
+          "read": 0
+        }
+      },
+      "cost": 0.0159276
+    }
+  ],
+  "input_sha256": {
+    "skill\\screening-report\\SKILL.md": "7d81a953702d041bdc9c18222ce0be61b5c7b52d5d6b26d007bbe392df6c7fab",
+    "skill\\screening-report\\references\\project-record.md": "44a81fd18b7bf3ff4faaae7446bf462c09b8ee13983c5334091bc7ff4bfead03",
+    "experiment\\final_selection\\report_evidence.json": "f31e1f41ab789a520880e99b8c68406cebf42608fee2302471047988a69c7ac1"
+  },
+  "prose_only": true,
+  "tables_and_figures": "Generated separately from audited CSV files",
+  "native_cli": "C:\\Users\\DS\\AppData\\Roaming\\npm\\node_modules\\opencode-ai\\bin\\opencode.exe",
+  "input_snapshots_sha256": {
+    "solar_input_skill.md": "7d81a953702d041bdc9c18222ce0be61b5c7b52d5d6b26d007bbe392df6c7fab",
+    "solar_input_project_record.md": "44a81fd18b7bf3ff4faaae7446bf462c09b8ee13983c5334091bc7ff4bfead03"
+  },
+  "observed_assistant_models": [
+    {
+      "providerID": "upstage",
+      "modelID": "solar-pro4"
+    }
+  ],
+  "status": "PASS",
+  "content_sha256": "ea9112f4bdcf35df0fe7a4c5dea42661b29cb1e61fe3f437086a14f0736c630b"
+}

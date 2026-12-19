@@ -1,0 +1,18 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permission": {
+    "edit": { "*": "deny", "*report.md": "allow" },
+    "bash": {
+      "*": "deny",
+      "ls *": "allow",
+      "python tools/insert_appendix_table.py": "allow",
+      "*insert_appendix_table.py*": "allow",
+      "python skill/screening-report/scripts/check_numbers.py *": "allow",
+      "*check_numbers.py*": "allow",
+      "*md_to_docx.py*": "allow"
+    },
+    "external_directory": "deny",
+    "webfetch": "deny",
+    "websearch": "deny"
+  }
+}

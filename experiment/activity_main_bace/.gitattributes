@@ -1,0 +1,3 @@
+# Preserve the exact evidence bytes recorded in run_manifest.json on Windows clones.
+*.csv -text
+*.json -text

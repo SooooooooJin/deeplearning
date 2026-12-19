@@ -1,0 +1,70 @@
+{
+  "status": "PASS",
+  "completed_utc": "2026-12-19T10:13:19.153919+00:00",
+  "elapsed_seconds": 22.858782299999802,
+  "command": [
+    "tools/run_main_bace_activity.py"
+  ],
+  "python": "3.14.7 | packaged by conda-forge | (main, Sep  2 2026, 21:12:42) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "versions": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "rdkit": "2026.9.2",
+    "scikit-learn": "1.9.1",
+    "torch": "2.15.0",
+    "transformers": "5.22.1"
+  },
+  "script_sha256": "3410e99a2203c218e25eb81e53dd599d2d787d9549666d172161e1e296728818",
+  "inputs_sha256": {
+    "admet.csv": "92a4bcd2cad21ad43bc648e30a6ec21072adb445bd98116f459d56c5763515ab",
+    "bace_training_source.csv": "84b7872b1750891e05aa089af8bab7d23f189850acc16afa16648f3d3d66b5ee",
+    "candidates.csv": "057787d63288f6311a37ae556a2dc462369416fb7c4cf2d0150fd8fc2588e19c",
+    "docking.csv": "2fe7dbd1e37699660bd81b2d6329b4f80d037007df5dc35341a97c04703cb2af"
+  },
+  "outputs_sha256": {
+    "activity_predictions.csv": "d88ec7f7317f9da37c2a0f8b78e1be5a6678583e2c7b71cd2c580988e6ec233b",
+    "candidate_domain.csv": "e221d63f5985abd7dfc54aca1acd06f2c145b078bf246dd26e9bc3481ebc0030",
+    "heldout_predictions.csv": "16525bcbec50d4a3e455d1550c02cea0e43de61478907476dc0f105287cf5bb8",
+    "main_candidates_integrated.csv": "a52c22eba7334a8c8fff17792ae96ed19f29e641fdec9085477d7e0638438b71",
+    "model_metrics.csv": "1cbb42e4024a54d81c7912ca60b81e17d884476058415d908213c2b86f7b440b",
+    "top20_by_activity.csv": "9e85c69d016c794d2bdce40f642cd20aa49f742c8829282ba2d5258a96d8947d",
+    "training_split.csv": "58c5e23e183490f4d21f6f051a21d9897b59be6905427a351ca52ca5db8fad35"
+  },
+  "training_raw_n": 1513,
+  "training_unique_n": 1513,
+  "canonical_duplicates_collapsed": 0,
+  "train_n": 1266,
+  "test_n": 247,
+  "scaffold_overlap": 0,
+  "candidate_n": 159,
+  "models": [
+    "Morgan_RF_baseline",
+    "Morgan_ExtraTrees_baseline",
+    "Descriptors_MLP_baseline",
+    "SMILES_TFIDF_Ridge_baseline",
+    "ChemBERTa_Ridge_fallback"
+  ],
+  "prediction_n": 795,
+  "primary_model": "Morgan_RF_baseline",
+  "primary_selection": "Fixed from previous held-out evidence before this run",
+  "candidate_exact_training_overlap_n": 0,
+  "candidate_seen_scaffold_n": 5,
+  "admet_project_pass_n": 14,
+  "chemberta": {
+    "model": "DeepChem/ChemBERTa-77M-MLM",
+    "revision": "ed8a5374f2024ec8da53760af91a33fb8f6a15ff",
+    "pooling": "attention-mask mean including special tokens; encoder frozen",
+    "truncated_sequences": 0,
+    "device": "cpu"
+  },
+  "warnings": [],
+  "limitations": [
+    "Fallback regressors, not course-pretrained GNN checkpoints",
+    "Predictions and docking are not experimental potency",
+    "Single scaffold holdout; early-stopping validation is internal/random",
+    "Structural similarity is context, not calibrated uncertainty",
+    "IC50 nM is a transform of predicted pIC50, not a separate measurement",
+    "Activity and docking rankings are separate; no combined score"
+  ]
+}

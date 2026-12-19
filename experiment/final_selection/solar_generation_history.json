@@ -1,0 +1,182 @@
+[
+  {
+    "generation": {
+      "requested_model": "upstage/solar-pro4",
+      "fresh_session_requested": true,
+      "completed_utc": "2026-12-19T10:26:40.454591+00:00",
+      "returncode": 0,
+      "session_ids": [
+        "ses_d72295d2effe2oP8V4hjxfFrc1"
+      ],
+      "event_types": [
+        "step_start",
+        "text",
+        "step_finish"
+      ],
+      "step_finish": [
+        {
+          "id": "prt_28dd6e3a1001XjbmPruUUCWg9a",
+          "reason": "stop",
+          "snapshot": "00219d1a9586c86219ffeb180c38c2cdc5c6e2ac",
+          "messageID": "msg_28dd6a447001VJTRtjmSv7H82C",
+          "sessionID": "ses_d72295d2effe2oP8V4hjxfFrc1",
+          "type": "step-finish",
+          "tokens": {
+            "total": 45177,
+            "input": 43416,
+            "output": 1761,
+            "reasoning": 0,
+            "cache": {
+              "write": 0,
+              "read": 0
+            }
+          },
+          "cost": 0.015138
+        }
+      ],
+      "input_sha256": {
+        "skill\\screening-report\\SKILL.md": "930fdffc488ada233db9156eb6fd35c00f5d74ed2da54536a24671b8c76b3143",
+        "skill\\screening-report\\references\\project-record.md": "44a81fd18b7bf3ff4faaae7446bf462c09b8ee13983c5334091bc7ff4bfead03",
+        "experiment\\final_selection\\report_evidence.json": "f31e1f41ab789a520880e99b8c68406cebf42608fee2302471047988a69c7ac1"
+      },
+      "prose_only": true,
+      "tables_and_figures": "Generated separately from audited CSV files",
+      "native_cli": "C:\\Users\\DS\\AppData\\Roaming\\npm\\node_modules\\opencode-ai\\bin\\opencode.exe",
+      "status": "PASS",
+      "content_sha256": "1015353b8347437291f82cccf12503f1301b1cf893f1643afa67742621cb1386"
+    },
+    "text": {
+      "abstract": [
+        "본 보고서는 BACE1과 EGFR를 표적으로 한 가상 스크리닝 및 도킹 결과를 다룬다. 전체 2,897,819개 화합물 중 512개 고정 표본으로 시작해 Ro5 위반 1 이하인 453개를 얻고, 골격 442개에서 최종 450 후보를 선정했다. 이 중 용해도 예측만 통과한 159개를 주 도킹 대상으로 사용했다. 주 도킹 후 159개 전체에 대해 대체 활성 모델 5종을 적용해 RF 기준 pIC50을 예측했다. 기존 ADMET 기준을 통과하고 RF 활성·mode-1 친화도·CNN pose의 비지배 집합을 사후 탐색한 결과 10개 검토 후보가 남았다. 이들은 모두 강한 활성 후보가 아니며 지표 간 상충으로 선정된 것이다."
+      ],
+      "target": [
+        "주된 표적은 알츠하이머병 관련 BACE1으로 UniProt P56817, CHEMBL4822이며 억제 방향이다. 구조는 4FM7(인간, 1.56 Å, 리간드 0UP)을 사용했다. 비교를 위해 EGFR 변이 양성 비소세포폐암 표적도 검토해 1M17(인간 WT kinase domain, 2.60 Å, AQ4=erlotinib)을 백업으로 삼았다. 질병에서 단백질, 조절 방향, 구조, 출처까지 한 흐름으로 정리했다. BACE1 억제제가 효과 부족과 안전성 문제로 임상 개발이 중단된 이력이 있어 본 과제의 임상 적용 가능성에 한계가 있다."
+      ],
+      "workflow": [
+        "1주차에 환경과 표적·구조를 선정하고, 2주차에 두 구조의 수용체를 준비해 native ligand를 재도킹했다. 3주차에 RDKit 구조 필터, Murcko 골격, ESOL 용해도, BACE 대체 활성 모델, ADMET 예측으로 후보를 거르고, 4주차에 병렬 소규모 시험과 159개 주 도킹을 수행했다. 이후 REINVENT로 가상 분자를 생성·재필터·도킹하는 확장을 진행했다. 5주차에 결과를 정리하고 보고서를 재생성했다. 전체 라이브러리 집계와 512 표본 기반 작업은 분모를 분리해 해석한다."
+      ],
+      "models": [
+        "ESOL 용해도는 1,128개 Delaney 데이터에 대해 6개 설명자로 MLP를 학습했으며 held-out MAE는 약 0.70 logS 단위다. BACE 활성은 수업용 GNN checkpoint 대신 5종의 대체 회귀 모델로 진행했다. Morgan 지문 RF가 MAE 0.591, R² 0.677로 가장 우수했고, ExtraTrees, 6개 설명자 MLP, SMILES TF-IDF Ridge, ChemBERTa 임베딩+Ridge가 뒤따랐다. TF-IDF는 평가 시 어휘를 train에만 fit했고, ChemBERTa는 frozen encoder와 attention-mask mean pooling을 사용했다. 예측은 pIC50이며 IC50 nM은 환산값이다. 이들 모델은 사전학습 GNN을 실행한 것이 아니다."
+      ],
+      "docking": [
+        "주 도킹은 BACE1 4FM7 수용체와 native 리간드 autobox에 autobox_add 4를 더해 159개를 GNINA로 수행했다. 159개 모두 성공, 실패 0, worker 1이 80개, worker 2가 79개이며 중복 ID는 없었다. 출력은 mode-1 affinity와 CNN pose score를 별도로 기록했다. mode-1 친화도 최고는 CHEMBL1186358의 -9.24 kcal/mol, CNN pose 0.6991이었다. CNN rescore를 켠 주 도킹에서는 mode 순서와 친화도 정렬 순서를 동일하다고 가정하지 않는다. affinity, CNN pose, CNN affinity는 서로 다른 척도로 합산하지 않는다."
+      ],
+      "selection": [
+        "최종 검토 대상은 주 도킹 159개 중 logS ≥ -4와 기존 프로젝트 ADMET 기준을 모두 통과한 14개에서, RF pIC50 최대화, mode-1 affinity 최소화, CNN pose 최대화의 비지배 집합을 남겨 10개로 정했다. 정수 개수를 맞추려고 추가 임계값이나 가중합은 쓰지 않았다. 표시 순서는 RF pIC50 내림차순이며 임상적 우열 순위가 아니다. CHEMBL3474286은 세 지표의 균형을 보여주는 예시일 뿐 확정 최우수 후보가 아니다. 활성 단독 1위 CHEMBL4762239와 친화도 단독 1위 CHEMBL1186358은 기존 ADMET 기준을 통과하지 못해 최종 집합에서 제외됐다."
+      ],
+      "structures": [
+        "최종 검토 후보의 3D 구조는 실제 GNINA 출력 mode-1 pose를 그대로 사용했다. SMILES 구조 목록과 pose가 같은 파일이 아니라는 점을 구분했다. BBB 투과성은 별도 참고값으로 유지했으며, 이번 ADMET 필터 기준에 포함하지 않았다. BACE1 억제제가 뇌로 가야 하는 과제를 고려하면 이 부분은 이후 별도로 다뤄야 한다. 후보들의 학습 데이터와의 정확한 구조 중복은 0/159이며, 학습 데이터에 존재하는 골격을 가진 후보는 5개뿐이다. 구조 유사도는 적용 범위 참고로만 사용한다."
+      ],
+      "admet": [
+        "ADMET 필터는 AMES, Carcinogens_Lagunin, ClinTox, DILI, hERG 모두 0.5 미만, HIA_Hou, Bioavailability_Ma, PAMPA_NCATS는 0.5 이상, 용해도는 -4 이상을 요구했다. 이 기준을 통과한 소규모 후보는 14개였다. 용해도만 통과한 159개와 병렬로 운영한 ADMET 통과 14개는 서로 다른 실행 결과이므로 한 깔때기로 합산하지 않는다. 예측값은 실험적 안전·흡수·BBB 통과의 확정값이 아니며, 특히 BACE1 후보의 뇌 노출은 별도 평가가 필요하다. 연속형 회귀 엔드포인트나 DrugBank percentile에 확률 0.5 기준을 그대로 적용하지 않도록 주의했다."
+      ],
+      "uncertainty": [
+        "BACE1 대체 모델은 holdout 성능만 확인했고, 단일 scaffold 분할과 내부 조기 종료 검증을 썼으므로 일반화 성능에는 한계가 있다. 후보와 학습 데이터의 Morgan Tanimoto 최근접값은 적용 범위 참고이며 보정된 예측 불확실성이나 신뢰구간이 아니다. EGFR 재도킹에서 mode-1 RMSD는 8.35 Å로 실패했고, mode-3에서 1.24 Å의 native-like pose가 존재했을 뿐이다. 1M17은 WT 구조이므로 변이 특이적 효능으로 확대 해석하지 않는다. BACE1 억제제의 임상 개발 중단 이력도 한계로 명시한다."
+      ],
+      "reinvent": [
+        "REINVENT 4.8.24로 PubChem prior를 사용해 SMILES 100개를 요청한 뒤, sanitize invalid 6개를 제거해 CSV 94행이 됐고, canonical 중복 7개를 더 제거해 유효·고유 87개를 얻었다. ADMET 통과 10개, 용해도 통과 41개, 두 필터의 교집합 10개를 도킹 후보로 삼았고, mode-1 친화도 상위 8개를 최종 생성 후보로 선정했다. 원본 finalize 코드의 선택은 정렬 전 head(10) 방식이므로 활성 점수 상위 정렬이라고 주장하지 않는다. 생성 로그에 prior invalid hash 오류가 있으나 샘플링은 완료됐으며, 이를 모델 무결성 검증 성공으로 해석하지 않는다."
+      ],
+      "generated_structures": [
+        "최종 8개 생성 후보의 SMILES와 판정 근거는 별도 산출물에 보존했다. 요청 100, CSV 94, 유효·고유 87, 교집합 도킹 10, 최종 8개라는 흐름을 유지한다. 용해도 통과 41개와 ADMET 통과 10개는 병렬 필터 결과이므로 41개를 다음 단계 숫자로 연결하지 않는다. 생성으로 신규성, 특허 회피, ChEMBL 부재, 기존 후보보다 우수함이 자동으로 증명되지는 않는다. 최종 생성 후보 구조와 pose는 실제 docked SDF와 원본 소스 행의 SDF를 구분해 추적한다."
+      ],
+      "reproducibility": [
+        "이번 보고서 본문은 로컬의 새 Solar 세션에서 생성했으며, 저장소에 존재하는 기존 DOCX/PDF와 별도로 검산된 CSV·SDF·로그를 근거로 작성했다. 검산 스크립트에서는 보존 집계와 실제 파일 일치가 확인됐지만, 새 clone에서 동일 입력과 단계별 수, 후보별 표, 출처를 재현하고 새 Solar 세션으로 보고서를 재생성하는 작업은 아직 완료 증거가 없다. 따라서 재현 완료라고 쓰지 않는다. 예측과 도킹은 초기 계산 기반 후속 검증 우선순위이며, 실험적 효능·안전성 보장이나 직렬 대비 병렬 가속 입증을 주장하지 않는다."
+      ]
+    }
+  },
+  {
+    "generation": {
+      "requested_model": "upstage/solar-pro4",
+      "fresh_session_requested": true,
+      "completed_utc": "2026-12-19T10:29:00.842295+00:00",
+      "returncode": 0,
+      "session_ids": [
+        "ses_d72275766ffeqHcuKXBfrZ2Pk5"
+      ],
+      "event_types": [
+        "step_start",
+        "text",
+        "step_finish"
+      ],
+      "step_finish": [
+        {
+          "id": "prt_28dd90803001kVLHmR7X50oh6C",
+          "reason": "stop",
+          "snapshot": "79b2e9e990cd5c711a501d1a175ed8bf42882234",
+          "messageID": "msg_28dd8aa0b001QonU9iRZoQwhE6",
+          "sessionID": "ses_d72275766ffeqHcuKXBfrZ2Pk5",
+          "type": "step-finish",
+          "tokens": {
+            "total": 46068,
+            "input": 43655,
+            "output": 2413,
+            "reasoning": 0,
+            "cache": {
+              "write": 0,
+              "read": 0
+            }
+          },
+          "cost": 0.0159921
+        }
+      ],
+      "input_sha256": {
+        "skill\\screening-report\\SKILL.md": "f580084ba476e63690d6150e33609612a6d0c2752fbf8928706974988ed314b7",
+        "skill\\screening-report\\references\\project-record.md": "44a81fd18b7bf3ff4faaae7446bf462c09b8ee13983c5334091bc7ff4bfead03",
+        "experiment\\final_selection\\report_evidence.json": "f31e1f41ab789a520880e99b8c68406cebf42608fee2302471047988a69c7ac1"
+      },
+      "prose_only": true,
+      "tables_and_figures": "Generated separately from audited CSV files",
+      "native_cli": "C:\\Users\\DS\\AppData\\Roaming\\npm\\node_modules\\opencode-ai\\bin\\opencode.exe",
+      "input_snapshots_sha256": {
+        "solar_input_skill.md": "f580084ba476e63690d6150e33609612a6d0c2752fbf8928706974988ed314b7",
+        "solar_input_project_record.md": "44a81fd18b7bf3ff4faaae7446bf462c09b8ee13983c5334091bc7ff4bfead03"
+      },
+      "observed_assistant_models": [
+        {
+          "providerID": "upstage",
+          "modelID": "solar-pro4"
+        }
+      ],
+      "status": "PASS",
+      "content_sha256": "aeab9b64f63f27e9c018d346703dbfa237e2dc4e8f2912403a4bc127f18cc26b"
+    },
+    "text": {
+      "abstract": [
+        "이 보고서는 BACE1 억제제와 EGFR 비교 표적을 대상으로 2,897,819행 전체 라이브러리에서 고정 512 표본과 본 과제 450 후보, 주 도킹 159개를 구분해 정리한 기말 프로젝트 수행 기록이다. 핵심은 159개 주 도킹 후보 전원에 대한 5종 대체 활성 예측과 기존 ADMET·용해도 기준을 사후 결합한 비지배 검토를 통해 최종 검토 10개를 도출한 것이다. 그러나 이들은 예측 기반 검토 대상일 뿐 실험적 효능이나 임상 안전성을 보장하지 않으며, 활성·도킹 단독 1위 물질은 기존 ADMET 기준을 통과하지 못해 최종 집합에서 제외됐다."
+      ],
+      "target": [
+        "주 표적은 알츠하이머병 관련 BACE1으로 UniProt P56817, CHEMBL4822이며 구조 4FM7을 사용했다. 비교 표적은 EGFR 변이 양성 비소세포폐암 맥락에서 EGFR(UniProt P00533, CHEMBL203), 구조 1M17을 백업·비교용으로 다뤘다. BACE1 억제제의 효과 부족과 안전성 문제로 임상개발이 중단된 이력은 한계로 명시하며, 1M17의 야생형(kinase domain) 구조 검증을 EGFR 변이 특이적 효능으로 확대하지 않는다. 질병에서 단백질, 조절 방향, 구조와 출처까지 한 흐름으로 적시하되 EGFR 표기는 EGFR으로 통일한다."
+      ],
+      "workflow": [
+        "배포 TSV의 chembl_id와 smiles를 바탕으로 전체 라이브러리 2,897,819행을 정리하고, 고정 해시 표본 512개를 추출해 유효·고유 512, Ro5 위반 1 이하 통과 453, 제외 59, Murcko 골격 그룹 442, 견본 대표 442, 용해도 통과 121까지를 견본 재현으로 기록했다. 본 과제는 같은 512 표본에서 골격 그룹당 최대 3개로 450개를 선택해 용해도 통과 159개, 주 도킹 성공 159개로 이어갔다. 전체 라이브러리 Ro5 집계는 2,501,910통과, 제외 395,729로 별도 실행 결과이며 표본 실행과 분모를 섞지 않는다. 121과 159는 입력 집합과 재학습 방식이 다른 별도 결과이므로 단일 깔때기로 연결하지 않는다."
+      ],
+      "models": [
+        "ESOL 용해도 모델은 MW, MolLogP, HBD, HBA, TPSA, 회전 결합 6개 특성으로 Delaney 1,128개 데이터를 학습했고 Murcko GroupShuffleSplit(test_size=0.2, random_state=13)으로 train 1,025, test 103을 구성해 StandardScaler와 MLP(32,16)로 held-out MAE 약 0.7004 logS를 기록했다. 판정은 logS >= -4이며 경계 부근은 불확실하다. BACE 활성은 사전학습 GNN 3종 checkpoint 실행이 확인되지 않아 MoleculeNet BACE 1,513개 기반 대체 회귀 5종으로 수행했다. 훈련 1,266, 시험 247, 골격 겹침 0 조건에서 Morgan RF의 MAE 약 0.5912, R² 약 0.6766이 가장 우수했으나 사전학습 GNN을 실행한 것은 아니다. TF-IDF는 vocabulury를 train에만 fit했고 ChemBERTa는 frozen encoder에서 attention-mask mean pooling(특수 토큰 포함)을 사용했다. scaffold split은 구조 겹침 검출에는 유용하지만 내부 무작위 검증에 의존하므로 모델 성능의 완전무결한 독립성 증명으로 확대하지 않는다."
+      ],
+      "docking": [
+        "2주차 재도킹에서는 4FM7/0UP의 mode 1 RMSD가 0.22 Å으로 최상위 pose가 복원됐고 친화도는 -9.74 kcal/mol이었다. EGFR 1M17/AQ4는 mode 1 RMSD가 8.35 Å으로 실패했으나 mode 3에서 RMSD 1.24 Å, 친화도 -6.93 kcal/mol의 native-like pose가 존재했다. 따라서 EGFR 최상위 pose 성공을 말하지 않으며 ensemble 내 성공만 인정한다. 주 도킹은 4FM7 수용체와 native autobox(add 4)를 기준으로 159개를 수행했고, success 159, fail 0, worker 1 80개·worker 2 79개, 중복 ID 0으로 집계했다. 각 행은 실제 출력 mode 1 pose SDF와 로그로 역추적되며, 친화도 kcal/mol과 CNN pose score는 별개 척도이므로 합산하거나 동일 순위라고 가정하지 않는다. affinity 단독 1위는 CHEMBL1186358(-9.24 kcal/mol, CNN pose 0.6991)이고 활성 순위는 34위다."
+      ],
+      "selection": [
+        "이번 검토는 주 도킹 159개 각각에 ADMET 원본을 ID와 구조로 결합해 logS >= -4와 기존 프로젝트 ADMET 기준(독성 5개 <0.5, 흡수 3개 >=0.5)을 통과한 14개를 사후 재계산한 뒤, RF pIC50 최대화, mode-1 affinity 최소화, CNN pose 최대화의 비지배 집합을 구한 것이다. 따라서 159 → 14 → 10은 같은 집합의 사후 선별 흐름이며, 14개 ADMET 통과가 159개와 무관한 별도 집합이라거나 한 흐름으로 표시할 수 없다고 쓰지 않는다. 비지배 10개는 모두 강한 활성 후보가 아니며 RF pIC50가 낮은 물질도 지표 간 상충으로 남는다. CHEMBL3474286은 pIC50 약 6.0856, affinity -7.13, CNN pose 0.7346으로 균형을 보여주는 예시일 뿐 확정 최우수나 임상 후보로 쓰지 않는다. 활성 단독 1위 CHEMBL4762239와 도킹 단독 1위 CHEMBL1186358은 기존 ADMET 기준을 통과하지 못해 최종 집합에서 빠졌다."
+      ],
+      "structures": [
+        "이 절은 표나 그림 생성 이전의 구조 관련 핵심만 다룬다. 견본 대표 442개와 본 과제 450개는 Murcko 골격과 대표 선정 규칙이 다르며, 442는 골격 그룹 수와 견본 대표 수가 우연히 같은 경우일 뿐 본 과제 최종 분자 수는 450이다. 최종 검토 10개의 실제 3D pose는 GNINA 출력 mode 1 SDF로 보존했고 구조는 scaffold와 SMILES로 함께 기록했다. 표나 그림의 긴 ID 목록·좌표·경로 대신, 실제 pose는 출력 mode 1 SDF에서 확인하고 구조 목록과 혼동하지 않는다는 원칙만 명시한다."
+      ],
+      "admet": [
+        "본 과제 ADMET 원본은 별도 작업 폴더의 admet.csv, admet_screen_audit.csv, final_candidates.csv이며, 로컬 실험실의 admet_predictions.csv는 CCO, benzene, aspirin 3개 데모이므로 전체 후보 근거로 재사용하지 않는다. 프로젝트 필터는 AMES, Carcinogens_Lagunin, ClinTox, DILI, hERG를 0.5 미만, HIA_Hou, Bioavailability_Ma, PAMPA_NCATS를 0.5 이상으로 두고 용해도 logS >= -4를 함께 적용했다. 이 기준을 모두 통과한 소규모 후보는 14개였다. 이번 분석은 주 도킹 159개 각각을 이 원본과 ID·구조로 연결해 사후 14개 통과를 재계산한 것이다. endpoint의 양성 방향과 단위는 각각 확인해야 하며, 연속 회귀 endpoint나 DrugBank percentile에 단순 0.5 기준을 적용하지 않는다. 예측은 실험적 안전성·흡수·BBB 통과의 확정값이 아니고, BACE1 후보의 뇌 노출은 별도 평가가 필요하다."
+      ],
+      "uncertainty": [
+        "BACE1 대체 회귀는 사전학습 GNN checkpoint 실행이 아니라 Morgan RF를 포함한 5종 fallback이며, RF가 held-out에서 가장 우수했더라도 예측과 도킹은 실험적 효능이 아니다. IC50 nM은 예측 pIC50의 단위 환산일 뿐 별도 실측값이 아니다. 후보 159개와 BACE 학습 데이터의 exact 구조 중복은 0, 학습 내 골격은 5개이며, 최근접 Morgan Tanimoto는 적용 범위 참고일 뿐 신뢰구간이나 예측 정확도 보증이 아니다. EGFR 재도킹은 mode 1 실패, mode 3 native-like만 확인했고 1M17 WT 검증이 변이 특이적 효능을 증명하지 않는다. BACE1 임상개발 한계, BBB가 이번 필터에 포함되지 않은 점, 낮은 구조 유사도와 모델 간 불일치를 한계 및 남은 작업으로 명시한다."
+      ],
+      "reinvent": [
+        "REINVENT 4.8.24는 별도 reinvent4 환경에서 PubChem prior로 num_smiles=100을 요청했고, 로그에는 prior invalid hash 오류가 있으나 sampling은 완료됐다. 이를 모델 무결성 검증 완료로 쓰지 않는다. 요청 100건은 sanitize invalid 6 제거 후 CSV 94행, canonical 중복 7 제거 후 유효·고유 87건, Ro5 통과 87건이 됐다. 87개 중 ADMET 통과 10, 용해도 통과 41건이며 두 필터의 교집합은 10건, 도킹 후보도 10건이다. 41건을 ADMET 통과 10건 다음 단계 숫자로 연결하지 않으며 두 필터는 병렬 흐름이다. 용해도는 ESOL split train 모델, 활성은 Morgan RF BACE fallback을 사용했고, 도킹은 4FM7/native autobox add 4, seed 20261214, 3 modes, CNN fast/rescore로 수행했다. 최종 규칙은 교집합 도킹 10건 중 mode-1 affinity 오름차순 상위 8개이며, 원본 finalize 코드의 head(10) 선택을 활성 상위 정렬로 읽지 않는다. 생성됐다는 이유만으로 신규성·특허 회피·ChEMBL 부재·주 후보보다 우수함을 주장하지 않는다."
+      ],
+      "generated_structures": [
+        "최종 8개 생성 후보의 2D 구조 그림과 SMILES 기반 최종 SDF 목록(reinspect용)과 실제 3D 도킹 pose는 서로 다른 산출물이다. 보고서용 2D 구조 및 SMILES 기반 최종 구조 목록은 final_reinvent_candidates.sdf에 보존된 SMILES 재구성 구조이며, 원래 docked 3D pose 파일이 아니다. 실제 pose는 reinvent_docking/outputs의 source_row별 SDF와 로그에서 확인해야 한다. 보고서의 2D 그림과 구조 목록을 실제 도킹 pose로 혼용하지 않으며, 각 ID의 필터·예측·점수·출처는 보존 CSV에서 ID·source_row·pose로 연결한다."
+      ],
+      "reproducibility": [
+        "재현성 관점에서 이번 로컬 새 Solar 세션 본문 생성은 SKILL.md와 project-record.md, report_evidence.json의 실제 수치를 근거로 수행했으나, 새 clone에서 같은 입력 ID·단계별 수·후보별 표와 출처가 재현되고 새 Solar 세션으로 보고서 재생이 완료되는 단계는 아직 미검증으로 남는다. 즉 본문 생성과 새 clone 재생 검증은 다른 완료 조건이다. 병렬 소규모 시험 12개는 작업 수와 중복 검사를 기록했지만 직렬 대비 시간·메모리·동등성 비교 결과는 함께 증명되지 않았으므로 병렬 가속이나 직렬 동등성 입증으로 쓰지 않는다. 모델 재학습·도킹 재실행·Solar 새 세션 보고서 생성은 별도 실행과 증거가 필요하며, 현재 결과는 기존 산출물의 일관성 검정에 기반한다."
+      ]
+    }
+  }
+]

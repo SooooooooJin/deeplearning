@@ -1,0 +1,11 @@
+﻿chembl_id,smiles,source_pose,mode,source_log,source_pose_sha256
+CHEMBL3094059,CC(=O)N1C[C@@H]2C[C@@H](CN(C)C2)C1,docking_main_bace/outputs/worker1_CHEMBL3094059.sdf,1,docking_main_bace/outputs/worker1_CHEMBL3094059.log,d63ec4a73086a8fa505e49737a3ff45bc7f7e85aeaef54eff7e1ae55e7b3ed3f
+CHEMBL3474286,COCCCN1C(=O)CC[C@H]2CN(c3cc(C(N)=O)ccn3)CC[C@H]21,docking_main_bace/outputs/worker1_CHEMBL3474286.sdf,1,docking_main_bace/outputs/worker1_CHEMBL3474286.log,98767b15d196d13d6da951903f9a148e847231931b65dcae1271016540da708e
+CHEMBL4534315,COCCN1CCCN(C(=O)C(C)C)CC1,docking_main_bace/outputs/worker1_CHEMBL4534315.sdf,1,docking_main_bace/outputs/worker1_CHEMBL4534315.log,e2405ea5cfcba71fe28f31991e4308a106c0878d27cf77fdad8207d7598305f1
+CHEMBL2270423,CC(C)NC(=O)SCC(CSC(=O)NC(C)C)CN(C)C,docking_main_bace/outputs/worker1_CHEMBL2270423.sdf,1,docking_main_bace/outputs/worker1_CHEMBL2270423.log,2042ce2135c3dc7abcf6b1a8619bfe8914e5951c6c9ae8f675c88716bed9a838
+CHEMBL4544438,CC(C(=O)N1CCCC1)N(C)CCN1CCCC1,docking_main_bace/outputs/worker1_CHEMBL4544438.sdf,1,docking_main_bace/outputs/worker1_CHEMBL4544438.log,f2ccd3bd51fdc347d5d5255f84bdf3ec772d0d1db0e60088a11f41ed2a7b2aff
+CHEMBL481856,C/C1=C/CC[C@@]2(C)O[C@H]2[C@H]2OC(=O)[C@@H](CN(C)CCO)[C@@H]2CC1,docking_main_bace/outputs/worker1_CHEMBL481856.sdf,1,docking_main_bace/outputs/worker1_CHEMBL481856.log,29a80e52bb8910d5443e737dd3f15317cd59d25b515d96eaac289991fbe538e2
+CHEMBL3742157,CO[C@@]12OC[C@@H](O)[C@]1(C)CC[C@@H]1C2=C[C@H]2OC(=O)[C@]3(C)[C@H]2[C@]12CC[C@@]3(O)OC2,docking_main_bace/outputs/worker2_CHEMBL3742157.sdf,1,docking_main_bace/outputs/worker2_CHEMBL3742157.log,6c767f73b788d280b3430547105a4f62c74159ec6e08e9e4546b958b1ab39fcf
+CHEMBL1353032,CN1CCC2(CC1)CC(NC=O)c1ccccc1O2,docking_main_bace/outputs/worker2_CHEMBL1353032.sdf,1,docking_main_bace/outputs/worker2_CHEMBL1353032.log,149b9c1843970636b4aa056fb3a8d46e277ac639880de0b26dfaccf4d8bde3de
+CHEMBL4522660,Cc1n[nH]c(C)c1CN1CCC2(CCNCC2)C1,docking_main_bace/outputs/worker2_CHEMBL4522660.sdf,1,docking_main_bace/outputs/worker2_CHEMBL4522660.log,4f08fbe004b46f4fca56db754e88791cb044d96c8ee0a1cbac60ffaf3fb18105
+CHEMBL1456364,O[C@@H]1CCN2Cc3ccccc3N=C12,docking_main_bace/outputs/worker2_CHEMBL1456364.sdf,1,docking_main_bace/outputs/worker2_CHEMBL1456364.log,34e416ebe0f0dbca8953491359d60ae054db6d5a462352997667af411a4c43ad

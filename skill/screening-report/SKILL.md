@@ -1,65 +1,392 @@
 ---
 name: screening-report
-description: Create auditable computational screening reports from verified local artifacts.
+description: 로컬 계산 산출물만 근거로 삼아 추적 가능한 가상 스크리닝 보고서를 쓴다.
 ---
 
-# Screening Report Skill
+# 버전 기록
 
-Write Korean reports that keep targets, inputs, criteria, calculated results, exceptions and interpretations traceable. Never infer missing values. State that results are an initial computational screening priority.
+| 버전 | 날짜 | 바뀐 것 |
+|---|---|---|
+| v2.1 | 2026-12-20 | 제출 요건 반영: 본문 11pt 고정, 분량 목표 12쪽, 2장에 "모델 선정과 계산 자원 제약" 표, 3.6·3.7에 **최종 후보와 생성 후보의 구조 그림**(평가 항목의 필수 내용), 3.7을 탐색 공간 확장 절로 다시 씀. 그림 8장 → 9장(용해도 분포를 빼고 구조 2장을 넣음) |
+| v2.0 | 2026-12-20 | **주 도킹 159개 활성 예측, 사후 ADMET 14개, 파레토 검토 10개 결과를 넣음**(이전 판은 "결과가 없다"고 적었으나 `experiment/activity_main_bace/`와 `experiment/final_selection/`에 결과가 있다). 견본 흐름(512→453→442→121)과 본 과제 흐름(512→453→450→159→14→10)을 분리. 전체 라이브러리 집계 추가. REINVENT 단계별 수(94→87→10→8) 추가. 그림 5장→8장 |
+| v1.2 | 2026-12-19 | 지시문처럼 읽혀 보고서에 그대로 옮겨진 문장 네 곳을 사실 서술로 바꿈. Ro5 기준값을 본문에 명시 |
+| v1.1 | 2026-12-19 | 부록 159행 표를 스크립트가 넣도록 바꿈(모델이 옮겨 적은 값이 원본과 달랐다). 환경 수치를 `report_stats.json`에 넣어 검사가 인정하게 함 |
+| v1.0 | 2026-12-19 | 연구 중 확인한 사실을 전부 이 파일에 넣음. 논문 형식 장 구성, 문체 규칙, 그림 목록, 검사 명령, "4장(고찰)에 들어갈 근거" 표 추가. **Ro5 수치 정정**: 453은 위반 수가 아니라 위반 ≤ 1 통과 수이고 59가 탈락 수다 |
 
-## Evidence contract
+# 작성 주체
 
-### Week 1: target evidence
+이 파일을 읽는 모델이 보고서를 쓴다. 사람이 `report.md`를 직접 고치지 않는다. 문체·구성·수치 규칙을 바꿀 때는 이 파일을 고치고 보고서를 다시 생성하며, 위 "버전 기록"에 한 줄을 남긴다. 결과 파일을 보고서에 맞게 고치지 않는다.
 
-- Read `target_evidence.md` before writing target claims.
-- Candidate targets: BACE1 and EGFR. EGFR context is EGFR altered NSCLC.
-- EGFR structure reference: PDB `1M17`, wild type EGFR kinase domain with erlotinib.
-- BACE1 calculations are exploratory screening only.
+# 모델 설정
 
-### Week 2: structure preparation
+보고서는 Solar Pro 4(`aimy/solar-pro4`, OpenCode 1.19.5)로 생성한다. `reasoningEffort`를 비우면 추론이 꺼진 채로 답하므로, 전역 설정 `~/.config/opencode/opencode.jsonc`의 `provider.aimy.models.solar-pro4.options.reasoningEffort`에 `max`를 둔다. OpenCode는 `max_tokens`를 32000으로 고정해 보내며, 추론 토큰이 이 한도를 답변과 나눠 쓴다. 이번 생성에 쓴 추론 수준은 2장에 쓴다.
 
-- Read `week2_structure_validation/` for receptor, native ligand, CIF/PDB/SDF and logs.
-- Preserve receptor identity, ligand identity, seed, docking box and log path.
-- A docking score is not a redocking success. If RMSD/overlap is unavailable, report pose validation as pending.
+# 입력
 
-### Week 3: screening and prediction
+| 무엇 | 값 |
+|---|---|
+| 표적 | BACE1(주 표적, 도킹 수행), EGFR(백업, 재도킹 점검만) |
+| 질병 맥락 | 알츠하이머병(BACE1), EGFR 변이 양성 비소세포폐암(EGFR) |
+| 후보 출처 | ChEMBL 37 ID·SMILES 배포 파일 |
+| 도킹 | GNINA v1.3.3, Docker 이미지 `gnina/gnina:v1.3.3` |
+| 활성 모델 | MoleculeNet BACE pIC50 회귀 대체 모델 5종 |
+| 용해도 모델 | Delaney/ESOL MLP |
+| ADMET | ADMET-AI 사전학습 모델 |
+| 생성 모델 | REINVENT 4, PubChem prior, CPU |
 
-- Keep Ro5, scaffold, activity, solubility and ADMET as independent evidence streams.
-- Verify the current project counts from local files: 512 input candidates, 453 Ro5 violations, 59 Ro5 passes, 442 scaffold analysis candidates, and 121 candidates with predicted logS >= -4.
-- Report the ESOL MLP MAE as approximately 0.70 and mark boundary candidates uncertain.
+# 읽을 수 있는 파일
 
-### Week 4: docking and generated candidates
+보고서의 모든 수치는 아래 파일에서만 가져온다. 여기에 없는 값은 쓰지 않는다.
 
-- `main_docking_results.csv` is the authoritative docking index.
-- Keep `affinity_mode1_kcal_mol` and `cnn_pose_score_mode1` as separate metrics. Never add them or convert one into the other.
-- Retain `docking_main_bace/`, `docking_work_bace/`, `reinvent_docking/`, `failures.csv`, worker logs and output SDF files.
-- A failed job is not a negative biological result.
+| 파일 | 들어 있는 것 |
+|---|---|
+| `experiment/final_selection/report_evidence.json` | 본 과제 전체 근거 묶음. 단계별 수, 전체 라이브러리 집계, 활성 모델 지표, 최종 후보 10개와 ADMET 통과 14개의 모든 필드, REINVENT 단계별 수, 재도킹 요약 |
+| `experiment/final_selection/selection_summary.json` | 최종 선정 규칙, 통과 수, 표시 순서 |
+| `experiment/final_selection/selection_audit.csv` | 159개 각각의 ADMET 판정과 탈락 사유 |
+| `experiment/final_selection/admet_qualified_candidates.csv` | 사후 ADMET 통과 14개 전체 필드 |
+| `experiment/final_selection/final_main_candidates.csv` | 최종 검토 후보 10개 |
+| `experiment/activity_main_bace/model_metrics.csv` | 활성 모델 5종의 holdout MAE·R²·학습 수 |
+| `experiment/activity_main_bace/activity_predictions.csv` | 159개 × 5종 = 795행 예측 |
+| `experiment/activity_main_bace/main_candidates_integrated.csv` | 159개의 활성·용해도·도킹·ADMET 연결표 |
+| `experiment/activity_main_bace/candidate_domain.csv` | 후보와 학습 집합의 구조·골격 겹침, 최근접 Tanimoto |
+| `experiment/activity_main_bace/run_manifest.json` | 실행 명령, 버전, 입출력 해시, 방법과 한계 |
+| `experiment/report_stats.json` | 도킹 분포·상위 목록·집합 겹침·환경 수치 |
+| `experiment/docking/main_docking_results.csv` | 본 도킹 159행. ID, worker, status, returncode, affinity, CNN pose score, 출력 파일명 |
+| `experiment/docking/failures.csv` | 실패 기록용 파일. 머리글만 있고 행이 없다 |
+| `experiment/screening/activity_input_experiment_solubility.csv` | **견본** 442행의 예측 logS와 통과 여부 |
+| `experiment/screening/admet_predictions.csv` | ADMET-AI 점검 실행 3행 |
+| `experiment/structure_validation/week2_structure_selection_redocking.md` | 구조 선정, 재도킹 RMSD, 실행 설정과 한계 |
+| `experiment/target/target_evidence.md` | 표적·질병·조절 방향·근거 URL |
+| `docs/HANDOFF_2026-11-25.md` | 환경 확인값, 견본 재현 수치, 패키지 버전 |
+| `final_reinvent_candidates.sdf` | 생성 후보 최종 8개의 순위·affinity·pose score |
+| `reinvent_sampling_100.toml` | REINVENT 샘플링 설정 |
 
-## Required report sections
+# 가장 먼저 구분할 세 가지 계산 범위
 
-1. Scope and abstract.
-2. Target, disease and structure evidence.
-3. Week 1 to week 4 methods and artifacts.
-4. Candidate input, Ro5 and scaffold results.
-5. Activity, solubility and ADMET results with metric definitions.
-6. Docking setup, success/failure accounting, complete molecule table, affinity table and CNN pose table.
-7. REINVENT candidate results and limitations.
-8. Reproducibility, provenance, stopping conditions and next steps.
-9. Full docking index and evidence file appendix.
+세 범위는 입력 집합과 학습 방식이 달라 한 줄의 깔때기로 이어지지 않는다. 보고서는 세 범위를 각각 밝혀 쓴다.
 
-## Stopping rules
+| 범위 | 흐름 | 쓰이는 곳 |
+|---|---|---|
+| 수업 견본 재현 | 배포 2,897,819행 → 고정 표본 512 → 유효·고유 512 → Ro5 위반 ≤ 1 통과 453 → 골격당 대표 1개 442 → 예측 logS ≥ -4 통과 121 | 3.2의 견본 재현, 3.3의 용해도 분포 |
+| 본 과제 후보·주 도킹 | 같은 표본 512 → Ro5 통과 453 / 탈락 59 → Murcko 골격 그룹 442 → 그룹당 최대 3개로 후보 450 → 용해도 통과 159 → 주 도킹 성공 159 → 사후 ADMET 통과 14 → 비지배 검토 10 | 3.2, 3.5, 3.6의 주 흐름 |
+| 전체 라이브러리 정리 별도 실행 | 전체 2,897,819 → 유효 2,897,804 / invalid 15 → 고유 2,897,639 / 중복 제거 165 → Ro5 통과 2,501,910 / 탈락 395,729 | 3.2의 규모 설명 |
 
-- Stop if required files are missing, counts disagree, IDs are unexpectedly duplicated, score columns are ambiguous, or model output is presented as an experiment.
-- Check every count against a source file and denominator.
-- Keep success and failure states separate and show return codes.
-- Do not store API keys, tokens or private credentials.
+**453은 Ro5 위반 1개 이하 통과 수이고 59가 위반 2개 이상 탈락 수다.** 기준은 분자량 500 이하, logP 5 이하, 수소결합공여체 5 이하, 수소결합수용체 10 이하이며 위반을 각각 1로 더한다.
 
-## Repository layout
+442는 골격 그룹 수다. 견본에서만 대표 분자 수와 같고, 본 과제의 선택 분자 수는 450이다. 121과 159는 입력 집합과 재학습 방식이 다른 별도 실행 결과다. 배포 파일 행 수 2,897,819는 ChEMBL 웹사이트의 다른 시점 화합물 수와 같은 값이 아니다.
+
+# 모델 선정과 계산 자원 제약
+
+파이프라인의 각 단계에서 쓴 모델과 그것을 고른 이유다. 이 표는 2장에 넣는다.
+
+| 단계 | 쓴 모델·도구 | 고른 이유 | 제약이 바꾼 것 |
+|---|---|---|---|
+| 구조 필터 | RDKit 기술자 기반 Ro5 | 규칙 기반이라 수백만 건에도 비용이 들지 않는다 | 전체 2,897,819개를 모두 뒤의 단계로 보낼 수 없어, 해시로 고정한 512개 표본에 같은 규칙을 적용했다 |
+| 구조 다양성 | Bemis-Murcko 골격 | 비슷한 구조가 몰리는 것을 막는다 | 골격 그룹당 최대 3개로 450개를 남겨 뒤 단계의 계산량을 맞췄다 |
+| 용해도 | Delaney/ESOL 기술자 6개 + MLP | 입력이 가볍고 holdout으로 오차를 잴 수 있다 | 기술자 기반이라 CPU로 충분하다 |
+| 활성 | Morgan 지문 + RF, ExtraTrees, 기술자 MLP, 문자 TF-IDF + Ridge, ChemBERTa + Ridge | 표현 방식이 다른 다섯 가지를 같은 분할로 비교해 한 표현에 기대지 않는다 | 수업의 사전학습 GNN checkpoint를 확보하지 못했고 deepchem도 설치되지 않아 대체 회귀 모델을 썼다. ChemBERTa는 CPU라 encoder를 얼리고 embedding에 Ridge만 얹었다 |
+| ADMET | ADMET-AI 사전학습 모델 | 추가 학습 없이 여러 endpoint를 한 번에 낸다 | 직접 학습하지 않고 사전학습 가중치를 그대로 썼다 |
+| 도킹 | GNINA v1.3.3, CNN fast rescore | 물리 기반 점수와 학습 기반 자세 점수를 함께 얻는다 | 컨테이너에서 GPU가 인식되지 않아 2주차 재도킹은 CNN을 껐다. exhaustiveness 8, 출력 모드 3개로 묶고 worker 둘로 나눠 159개를 돌렸다 |
+| 구조 생성 | REINVENT 4, PubChem prior | 기존 목록 밖의 화학 공간을 넓힌다 | CPU 샘플링이라 100개만 뽑았다 |
+
+여섯 종류의 학습·사전학습 모델과 한 종류의 생성 모델을 썼다. 같은 후보 집합에 서로 다른 표현을 적용한 것이 활성 모델 5종이다.
+
+# 확인된 수치
+
+## 구조 선정과 재도킹 (2주차)
+
+실행 설정: seed 20261127, exhaustiveness 8, 출력 모드 9개, native ligand 기준 autobox, CNN scoring 끔.
+
+| 표적 | 구조 | 해상도 | 공결정 리간드 | mode 1 affinity | mode 1 RMSD | 최저 RMSD |
+|---|---|---:|---|---:|---:|---|
+| BACE1 | 4FM7, 사람, 변이 없음 | 1.56 Å | 0UP | -9.74 kcal/mol | 0.22 Å | mode 1, 0.22 Å |
+| EGFR | 1M17, 사람, wild type | 2.60 Å | AQ4(erlotinib) | -7.16 kcal/mol | 8.35 Å | mode 3, 1.24 Å (affinity -6.93 kcal/mol) |
+
+RMSD는 대칭 등가 원자를 맞춘 뒤 중원자 기준으로 계산했다. 흔히 쓰는 2 Å 기준으로 보면 두 구조 모두 9개 모드 안에 native 자세가 들어 있다. EGFR은 affinity 1위 자세가 통과한 것이 아니다. 앞서 검토한 BACE1 구조 4FCO, 3UQU, 3TPP, 2NTR은 RCSB 항목에 변이가 적혀 있어 제외했다.
+
+## 용해도 예측 (3주차)
+
+ESOL 입력 특성 6개는 분자량, logP, 수소결합공여체, 수소결합수용체, TPSA, 회전 가능 결합 수다. Delaney 데이터 1,128개를 Murcko 그룹 분할(test 비율 0.2, 난수 13)로 train 1,025 / test 103으로 나눴고 holdout MAE는 0.7004 logS 단위다. 통과 기준은 logS ≥ -4이며 경계값 부근은 모델 오차 범위 안이다.
+
+견본은 train 분할로 학습한 모델로 대표 442개를 예측해 121개가 통과했다. 442행 전부에 예측 logS가 있고 범위는 -10.157 ~ -0.801, 평균 -4.643이다. 본 과제는 분할 평가 뒤 ESOL 전체로 다시 학습해 후보 450개를 예측했고 159개가 통과해 그대로 도킹 입력이 됐다.
+
+## 활성 예측 (3주차, 2026-12-19 보완)
+
+수업에서 다룬 사전학습 GNN checkpoint는 확보되지 않아 MoleculeNet BACE 데이터로 학습한 **대체 회귀 모델 5종**을 썼다. 원자료 1,513개를 canonical SMILES로 중복 검사(중복 0)한 뒤 Murcko 골격 분할로 train 1,266 / test 247을 만들었고 골격 겹침은 0이다. 각 모델은 holdout 평가 뒤 1,513개 전체로 다시 학습해 주 도킹 159개를 예측했다. 출력은 pIC50이며 클수록 높은 활성 방향이다.
+
+| 모델 | 설정 | test MAE | test R² |
+|---|---|---:|---:|
+| Morgan_RF_baseline | Morgan radius 2, 2048 bit; RF 200 trees, min_samples_leaf 2, seed 13 | 0.5912 | 0.6766 |
+| Morgan_ExtraTrees_baseline | 같은 지문; ExtraTrees 200 trees | 0.6848 | 0.4934 |
+| Descriptors_MLP_baseline | 특성 6개; StandardScaler + MLP (64,32) | 0.8367 | 0.3529 |
+| SMILES_TFIDF_Ridge_baseline | 문자 2~5그램, Ridge alpha 10 | 0.8946 | 0.3266 |
+| ChemBERTa_Ridge_fallback | ChemBERTa-77M-MLM mean embedding + Ridge alpha 10 | 0.8726 | 0.3745 |
+
+주 모델은 이전 holdout 평가를 근거로 실행 전에 RF로 고정했다. 예측은 159개 × 5종 = 795행이며 정상 키는 후보 ID와 모델 이름의 쌍이다. 후보와 학습 집합의 구조 일치는 0건, 학습에 이미 있는 골격은 159개 중 5개다. `predicted_IC50_nM = 10^(9-pIC50)`은 같은 예측의 단위 변환이고 실측 IC50이 아니다.
+
+실행 환경은 Python 3.14.7, numpy 2.5.4, pandas 3.1.1, RDKit 2026.9.2, scikit-learn 1.9.1, PyTorch 2.15.0, transformers 5.22.1이며 CPU 계산 시간은 약 22.86초다. ChemBERTa는 revision `ed8a5374f2024ec8da53760af91a33fb8f6a15ff`를 고정했고 encoder를 얼린 채 attention mask 평균을 썼으며 잘린 서열은 0개다. TF-IDF 어휘는 평가 때 train에만 맞췄다.
+
+## 본 도킹 결과 (4주차, BACE1 4FM7)
+
+리간드는 SMILES에서 수소 추가, EmbedMolecule(seed 13, useRandomCoords), UFF 최대 100회로 만들었다. 실행 설정은 receptor `4FM7_receptor.pdb`, native ligand 기준 autobox_add 4, seed 20261214, exhaustiveness 8, 출력 모드 3개, CNN fast rescore다. 대표값은 출력 mode 1이다.
+
+| 항목 | 값 |
+|---|---|
+| 행 수 / 고유 ID | 159 / 159 (중복 없음) |
+| status success / returncode 0 | 159 / 159 |
+| 실패 기록 | 0행 |
+| worker 1 / worker 2 | 80 / 79 |
+| affinity 범위 | -9.24 ~ -4.26 kcal/mol |
+| affinity 평균 / 중앙값 / 표준편차 | -6.61 / -6.72 / 0.93 kcal/mol |
+| affinity ≤ -8 / ≤ -7 | 11개 / 58개 |
+| CNN pose score 범위 | 0.1509 ~ 0.9354 |
+| CNN pose score 평균 / 중앙값 | 0.606 / 0.618 |
+| CNN pose score ≥ 0.8 | 23개 |
+| 두 점수의 상관(Pearson) | r = 0.268 |
+
+affinity 상위 5개: CHEMBL1186358 (-9.24, pose 0.6991), CHEMBL184522 (-8.81, 0.4206), CHEMBL12325 (-8.75, 0.4525), CHEMBL4762239 (-8.38, 0.5663), CHEMBL2048467 (-8.29, 0.5517).
+
+CNN pose score 상위 5개: CHEMBL5594468 (0.9354, affinity -6.88), CHEMBL4544438 (0.9227, -5.72), CHEMBL1992456 (0.9121, -5.11), CHEMBL3471843 (0.8997, -7.57), CHEMBL1456364 (0.8952, -5.98).
+
+affinity는 낮을수록, pose score는 높을수록 유리한 방향이다. 부호가 반대이므로 r이 양수라는 것은 두 점수가 서로 다른 순위를 낸다는 뜻이다. 상위 5개 목록이 하나도 겹치지 않는 것도 같은 사실을 보여준다. **두 점수를 더하거나 한쪽을 다른 쪽으로 환산하지 않는다.**
+
+병렬 소규모 시험은 별도 실행이다. 소규모 후보 14개 중 12개를 worker 둘에 6개씩 배정해 seed 20261214, 출력 모드 3개, CNN 끔으로 돌렸고 12개 성공·0개 실패다. 직렬 실행과의 시간·메모리·동일성 비교 기록은 없다.
+
+## 사후 ADMET와 최종 검토 후보 (2026-12-19)
+
+ADMET-AI 사전학습 모델의 예측을 주 도킹 159개에 ID와 구조로 연결해 프로젝트 기준을 다시 적용했다. 기준은 AMES, Carcinogens_Lagunin, ClinTox, DILI, hERG가 모두 0.5 미만이고 HIA_Hou, Bioavailability_Ma, PAMPA_NCATS가 모두 0.5 이상이며 예측 logS가 -4 이상인 것이다. 통과는 14개다. BBB_Martins는 참고값으로만 남겼다.
+
+선정 규칙은 실행 전에 정했다. 통과한 14개에서 RF pIC50 최대화, mode 1 affinity 최소화, CNN pose score 최대화의 **비지배(파레토) 집합**을 남긴다. 어떤 후보가 다른 후보보다 세 지표 모두 불리하지 않고 적어도 하나에서 더 좋으면 뒤의 것을 지배한다. 결과는 10개이며 표시 순서는 RF pIC50 내림차순, 동점은 ID 오름차순이다.
+
+| 순서 | ChEMBL ID | RF pIC50 | 환산 IC50 (nM) | affinity (kcal/mol) | CNN pose | 예측 logS | 159개 중 활성 순위 |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 1 | CHEMBL3094059 | 6.092381 | 808.39 | -4.88 | 0.8316 | -0.137 | 14 |
+| 2 | CHEMBL3474286 | 6.085596 | 821.11 | -7.13 | 0.7346 | -2.365 | 16 |
+| 3 | CHEMBL4534315 | 5.707047 | 1963.15 | -5.30 | 0.7742 | -1.305 | 54 |
+| 4 | CHEMBL2270423 | 5.668705 | 2144.35 | -5.65 | 0.8861 | -3.291 | 59 |
+| 5 | CHEMBL4544438 | 5.550619 | 2814.37 | -5.72 | 0.9227 | -1.518 | 81 |
+| 6 | CHEMBL481856 | 5.465719 | 3422.01 | -6.15 | 0.7596 | -2.755 | 89 |
+| 7 | CHEMBL3742157 | 5.285142 | 5186.31 | -7.27 | 0.5579 | -3.373 | 106 |
+| 8 | CHEMBL1353032 | 4.493129 | 32127.09 | -7.17 | 0.6175 | -2.557 | 138 |
+| 9 | CHEMBL4522660 | 3.738458 | 182617.46 | -6.16 | 0.8150 | -2.704 | 154 |
+| 10 | CHEMBL1456364 | 3.585500 | 259716.97 | -5.98 | 0.8952 | -1.662 | 158 |
+
+지배돼 빠진 4개는 CHEMBL3458356(5.630247, -6.62, 0.6180), CHEMBL3553649(5.470300, -6.51, 0.6894), CHEMBL109708(3.744507, -4.26, 0.8599), CHEMBL1376378(3.585695, -4.96, 0.7934)이다.
+
+10개 전부가 강한 활성 후보라는 뜻은 아니다. 낮은 RF pIC50의 후보도 다른 지표에서 앞서 남았다. CHEMBL3474286은 pIC50 6.085596, affinity -7.13, CNN pose 0.7346으로 세 지표가 함께 높은 쪽에 있는 예다. 활성 단독 1위 CHEMBL4762239(pIC50 6.734643, 약 184.23 nM)는 DILI 0.5163과 hERG 0.6563으로 ADMET 기준에 걸렸고, affinity 단독 1위 CHEMBL1186358(pIC50 5.922343, 약 1,195.80 nM, 활성 순위 34)은 DILI 0.7638과 PAMPA_NCATS 0.4942로 걸렸다.
+
+## 견본 파일과 본 과제 집합의 관계
+
+`activity_input_experiment_solubility.csv`는 견본 442개이고 본 과제 후보 450개의 용해도 파일과 같은 파일이 아니다. 두 집합을 맞대면 아래와 같다.
+
+| 항목 | 값 |
+|---|---:|
+| 도킹한 159개 중 견본 442개 파일에 있는 것 | 154 |
+| 견본 파일에 없는 것 | 5 (CHEMBL1456364, CHEMBL1526025, CHEMBL1992456, CHEMBL2030915, CHEMBL2270423) |
+| 도킹한 159개 중 견본 logS 통과 121개에 드는 것 | 115 |
+| 견본 통과 집합 밖인 것 | 44 |
+
+이 차이는 선정 규칙이 어긋난 것이 아니라 두 실행의 입력 집합과 학습 범위가 다르기 때문이다. 본 과제의 159개는 450개를 ESOL 전체 재학습 모델로 예측해 통과시킨 결과다.
+
+## 생성 후보 (REINVENT)
+
+REINVENT 4.8.24를 별도 환경(Python 3.11.18, torch 2.12.0+cpu, RDKit 2026.09.1)에서 CPU로 돌렸다. 설정은 PubChem prior, num_smiles 100, `unique_molecules = true`, `randomize_smiles = true`이며 명시적인 sampling seed가 없어 같은 분자의 재생성을 보장하지 않는다.
+
+단계별 수는 요청 100개, sanitize 실패 6개를 뺀 CSV 94행, canonical 중복 7개를 뺀 유효·고유 87개, Ro5 통과 87개다. 87개 중 ADMET 통과 10개, 용해도 통과 41개이고 **교집합 10개**가 도킹 후보가 됐다. 41개는 ADMET 통과 10개의 다음 단계 수가 아니다. 최종 규칙은 도킹한 10개 중 mode 1 affinity 오름차순 상위 8개다. 생성 로그에 prior의 `invalid hash` 오류가 남아 있고 샘플링 자체는 끝났다.
+
+| 순위 | ID | affinity (kcal/mol) | CNN pose score | 예측 logS |
+|---:|---|---:|---:|---:|
+| 1 | REINVENT_006 | -6.34 | 0.7726 | -2.25954 |
+| 2 | REINVENT_066 | -6.14 | 0.8929 | -1.39228 |
+| 3 | REINVENT_061 | -6.11 | 0.6868 | -3.25449 |
+| 4 | REINVENT_089 | -6.10 | 0.7492 | -3.32108 |
+| 5 | REINVENT_073 | -5.52 | 0.9513 | -2.80493 |
+| 6 | REINVENT_019 | -5.25 | 0.8214 | -2.24874 |
+| 7 | REINVENT_008 | -5.01 | 0.6780 | -2.32792 |
+| 8 | REINVENT_059 | -4.66 | 0.6984 | -2.72580 |
+
+도킹한 10개 중 최종 8개에 들지 않은 둘은 32번(-4.02, 0.8518)과 48번(-4.53, 0.8851)이다. 최종 후보의 affinity 범위 -6.34 ~ -4.66은 ChEMBL 후보의 중앙값 -6.72보다 높다. 생성 후보 쪽이 더 유리한 값을 낸 것이 아니다. 생성됐다는 것만으로 신규성이나 특허 회피가 확인된 것도 아니다.
+
+## 환경과 패키지
+
+계산은 다른 PC(`C:\Users\DS\...`)에서 수행했고, 보고서는 저장소를 clone한 PC에서 쓴다. 절대경로는 재현되지 않는다.
+
+| 항목 | 값 |
+|---|---|
+| GNINA | v1.3.3 (master:6fe1ce2, 2026-06-30 빌드) |
+| Docker Desktop / Engine | 4.90.0 / 29.7.2 |
+| GPU | RTX 4060, driver 610.88. **재도킹 당시 컨테이너 안에서 인식되지 않아 CNN scoring을 껐다** |
+| RDKit / PyTorch / pandas | 2026.09.2 / 2.15.0+cpu / 3.1.1 |
+| chemprop / transformers | 2.3.1 / 5.22.1 |
+| deepchem | 설치되지 않음(`ModuleNotFoundError`) |
+| OpenCode | 1.19.5 |
+
+# 저장소에 결과가 없는 것
+
+아래는 **하지 않은 것이 아니라 결과 파일이 이 저장소에 없는 것**이다. 수치를 쓰지 말고, 없다는 사실만 해당 절에 쓴다. 다른 값으로 대신 채우지 않는다.
+
+| 항목 | 상태 |
+|---|---|
+| ADMET-AI 실행 로그와 원본 예측 파일 | 이 저장소의 `admet_predictions.csv`는 에탄올, 벤젠, 아스피린 3행짜리 점검 실행이다. 159개의 ADMET 값은 보존된 입력 스냅샷으로만 있고 원래 실행 파일은 계산 PC에 있다 |
+| 골격 그룹 442개의 전체 목록 | 대표 ID 세 개(CHEMBL496737, CHEMBL5289226, CHEMBL1989550)만 기록돼 있다 |
+| Ro5 단계의 분자별 위반 사유 파일 | 단계별 개수만 있다 |
+| 본 과제 후보 450행의 선택·용해도 원본 CSV | 단계별 수만 보존돼 있다 |
+| REINVENT 생성 94행과 87개 필터 전체 기록 | 단계별 수와 최종 8개의 구조·점수만 있다 |
+| 학습된 Chemprop 활성 모델 | 패키지 설치와 입력 점검 기록만 있다 |
+| 사전학습 GNN checkpoint 실행 | 확보·실행 기록이 없어 대체 회귀 모델을 썼다 |
+
+# 그림
+
+`report/figures/`에 있다. 보고서에 넣을 때는 `![캡션](figures/<파일명>){width=14}` 형식으로 쓴다.
+
+| 그림 | 파일 | 넣을 곳 | 내용 |
+|---|---|---|---|
+| 그림 1 | `fig1_funnel.png` | 3.2 | 본 과제 단계별 후보 수 512 → 453 → 450 → 159 → 14 → 10 |
+| 그림 2 | `fig2_affinity_hist.png` | 3.5 | 본 도킹 159개의 affinity 분포 |
+| 그림 3 | `fig3_affinity_vs_cnn.png` | 3.5 | affinity와 CNN pose score의 관계 |
+| 그림 4 | `fig4_model_metrics.png` | 3.4 | 활성 모델 5종의 MAE와 R² |
+| 그림 5 | `fig5_activity_docking.png` | 3.6 | 159개의 활성-도킹 분포와 최종 검토 10개의 자리 |
+| 그림 6 | `fig6_admet.png` | 3.6 | 최종 10개의 ADMET endpoint 예측값 |
+| 그림 7 | `fig7_main_structures.png` | 3.6 | **최종 검토 후보 10개의 화학 구조** |
+| 그림 8 | `fig8_reinvent_scores.png` | 3.7 | 생성 후보의 점수 |
+| 그림 9 | `fig9_reinvent_structures.png` | 3.7 | **생성 최종 후보 8개의 화학 구조** |
+
+# 보고서 구성
+
+**학술 논문 형식으로 쓴다.** 표와 그림을 먼저 두고 문장은 해석만 쓴다.
+
+제목 바로 아래에 부제목으로 **AI신약학과 전수진**을 넣는다.
+
+**분량은 짧을수록 좋다.** 참고문헌과 부록을 뺀 본문은 20쪽이 상한이고, **12쪽 안팎을 목표로 한다.** 같은 내용이면 짧은 쪽이 낫다. 설명이 길어지면 문장을 늘리지 말고 표나 그림으로 옮긴다. 한 절에서 같은 사실을 두 번 말하지 않는다. 표와 그림에 이미 있는 수치를 문장으로 다시 적지 않는다.
+
+**본문 글자 크기는 11pt로 고정한다.** 표 안의 글자와 그림·표 캡션도 11pt로 맞춘다. 어느 부분도 더 작게 줄이지 않는다. 쪽수를 줄여야 하면 글자를 줄이지 말고 내용을 덜어낸다. 변환 스크립트 `md_to_docx.py`가 이 크기를 적용하므로 스크립트의 글자 크기 설정을 바꾸지 않는다.
+
+| 장 | 내용 | 표·그림 |
+|---|---|---|
+| 제목 | 무엇을 무엇으로 걸러 무엇을 확인했는지 드러나는 한 줄 | |
+| 초록 | 목적, 방법, 주요 결과(단계별 수, 활성 모델 성능, 도킹 분포, 최종 검토 후보 수), 결론을 각각 한두 문장. 250자 안팎 | |
+| 1. 서론 | 가상 스크리닝이 푸는 문제, 표적과 질병 맥락, 조절 방향, 이 연구가 확인하려는 것 | |
+| 2. 연구 방법 | 파이프라인 단계와 각 단계의 도구·버전·설정, **모델 선정 이유와 계산 자원 제약**, 세 가지 계산 범위의 구분, 실행 환경, 보고서를 쓴 모델과 추론 수준 | 표 2~3 |
+| 3. 결과 | 아래 일곱 절. 관측한 것만 쓰고 판단은 4장으로 미룬다 | |
+| 3.1 표적과 구조 | 표적 선정 근거, 구조 선정 기준, 재도킹 RMSD | 표 4 |
+| 3.2 후보 축소 | 세 범위의 단계별 수, Ro5 기준, 골격 그룹과 선택 규칙 | 표 5, 그림 1 |
+| 3.3 용해도 예측 | ESOL 설정과 holdout MAE, 견본과 본 과제의 통과 수 | |
+| 3.4 활성 예측 | 학습 집합과 분할, 모델 5종의 성능, 159개 예측 범위, 적용 범위 점검 | 표 6, 그림 4 |
+| 3.5 도킹 결과 | 실행 설정과 상태, 두 점수의 분포와 상위 목록, 두 점수의 관계, 병렬 시험 | 표 7, 그림 2~3 |
+| 3.6 ADMET와 최종 검토 후보 | 기준, 통과 14개, 비지배 10개와 세 지표, 지배돼 빠진 4개, **최종 10개의 구조가 어떤 화학적 특징을 공유하거나 갈리는지** | 표 8, 그림 5~7 |
+| 3.7 탐색 공간 확장과 생성 후보 | REINVENT로 기존 목록 밖을 탐색한 이유와 방법, 단계별 수, 최종 8개의 순위·점수·구조 | 표 9, 그림 8~9 |
+| 4. 고찰 | 아래 "4장에 들어갈 근거"의 항목을 하나도 빠뜨리지 않고 쓴다 | |
+| 5. 결론 | 확인한 것과 확인하지 못한 것, 다음 단계 | |
+| 참고문헌 | 아래 "참고문헌" 절의 규칙을 따른다 | |
+| 부록 | 재현 방법, 도킹 전체 목록(159행), 용어집 | 표 10 |
+
+**부록의 159행 표는 직접 쓰지 않는다.** `### B. 본 도킹 전체 목록(159행)` 제목 아래에 `<!-- appendix-docking-table -->` 한 줄만 두고, 아래 "검사와 변환"의 표 넣기 명령을 실행한다. 159행을 손으로 옮겨 적으면 값이 달라진다.
+
+장과 절 번호는 위와 같이 매기고, 표와 그림 번호는 본문에 나오는 순서대로 붙인다. 제목만 있고 내용이 없는 절을 두지 않는다.
+
+## 논문 형식에서 지키는 것
+
+- **결과와 고찰을 나눈다.** 3장에는 관측한 것만 쓴다. "쓸 수 없었다", "한계다" 같은 판단은 4장에 쓴다.
+- **초록은 본문을 다 쓴 뒤에 쓴다.** 초록에 본문에 없는 수치를 넣지 않는다.
+- 1인칭("나는", "우리는")을 쓰지 않는다. 행위자가 필요하면 도구나 모델 이름을 주어로 쓴다.
+- 과제 제출물의 말투를 쓰지 않는다. "과제에서", "수업에서 배운 대로", "제출한다" 같은 표현을 쓰지 않는다.
+- 장 제목은 위 표의 이름을 그대로 쓴다.
+
+## 참고문헌
+
+- **확인한 것만 올린다.** `experiment/target/target_evidence.md`에 열어 보고 확인했다고 적힌 URL(UniProt P56817, PubMed 38943390, UniProt P00533, NCI NSCLC 자료, RCSB 1M17)과 RCSB 4FM7, 그리고 도구의 공개 저장소 주소만 쓴다.
+- **서지 정보를 지어내지 않는다.** 저자, 학술지, 권·호, 쪽수, DOI, 연도 중 기록에 없는 값은 비우거나 항목을 빼고, 추측해서 채우지 않는다. 주소만 아는 도구는 주소와 버전만 쓴다.
+- 본문에서 인용할 때는 번호로 가리키고, 번호가 가리키는 항목이 목록에 있어야 한다.
+
+# 4장(고찰)에 들어갈 근거
+
+아래는 실행하면서 확인된 사실이며 모두 4장에 쓴다. 해석을 덧붙이지 않고, "확인하지 않았다"고 적힌 것은 보고서에서도 확인하지 않은 것으로 둔다.
+
+| 사실 | 수치·기록 |
+|---|---|
+| affinity와 CNN pose score가 서로 다른 순위를 낸다 | r = 0.268, 상위 5개 목록이 겹치지 않음. 예: CHEMBL184522는 affinity 2위(-8.81)지만 pose score 0.4206 |
+| 활성 순위와 도킹 순위도 서로 다르다 | affinity 1위 CHEMBL1186358의 활성 순위는 34위다. 세 지표를 합산한 점수는 만들지 않았다 |
+| 본 도킹에서는 CNN 점수를 쓰면서 재도킹에서는 끄고 돌렸다 | 재도킹은 컨테이너에서 GPU가 인식되지 않아 CNN scoring을 껐다. 두 실행의 점수 체계가 같지 않다 |
+| EGFR은 affinity 1위 자세가 native 자세가 아니다 | mode 1 RMSD 8.35 Å, mode 3가 1.24 Å. BACE1은 mode 1이 0.22 Å |
+| 1M17은 wild type 구조다 | 변이 양성 종양의 EGFR과 같지 않으므로 변이 특이적 결합을 말할 수 없다 |
+| BACE1 억제제의 임상 개발에는 보고된 한계가 있다 | 효과 부족 또는 안전성 문제로 중단된 사례가 있다. 이번 결과는 계산 기반 초기 후보다 |
+| 활성 모델은 수업의 사전학습 GNN이 아니다 | checkpoint를 확보하지 못해 대체 회귀 모델 5종을 썼다. 주 모델 RF의 holdout MAE는 0.5912 pIC50 단위다 |
+| 활성 예측의 적용 범위가 넓지 않다 | 후보와 학습 집합의 구조 일치 0건, 학습에 있는 골격 5건이다. 최근접 Tanimoto는 참고값이고 예측 정확도의 보증이 아니다 |
+| 골격 분할은 한 번만 했다 | train 1,266 / test 247의 한 번 분할이며 조기 종료의 검증 집합은 내부 임의 분할이다 |
+| 환산 IC50은 별도 측정값이 아니다 | `10^(9-pIC50)`로 바꾼 같은 예측값이다 |
+| ADMET 기준은 프로젝트 규칙이다 | 임상 안전성의 확정 기준이 아니다. BBB는 거르지 않고 참고값으로만 남겼고 뇌 노출은 확인하지 않았다 |
+| 최종 10개는 사후 탐색 결과다 | 도킹 뒤에 ADMET를 적용해 14개를 추린 뒤 비지배 집합으로 10개를 남겼다. 사전에 검증된 선별이 아니다 |
+| 견본 집합과 본 과제 집합이 다르다 | 견본은 대표 442개에서 121개가 통과했고 본 과제는 후보 450개에서 159개가 통과했다. 도킹한 159개 중 115개만 견본 통과 집합에 들고 5개는 견본 파일에 아예 없다 |
+| 생성 후보의 affinity가 ChEMBL 후보보다 낮지 않다 | 최종 8개는 -6.34 ~ -4.66, ChEMBL 159개의 중앙값은 -6.72. 생성 모델 쪽이 더 유리한 값을 내지는 않았다 |
+| REINVENT 샘플링에 prior 오류 기록이 남아 있다 | 로그에 `invalid hash`가 있고 샘플링은 끝났다. 모델 무결성이 확인된 것은 아니다 |
+| 병렬 시험은 성능 비교가 아니다 | 12개 작업의 성공 수와 중복 검사만 있고 직렬 대비 시간·메모리 기록이 없다 |
+| 실패가 0건인 것은 실패를 합쳤기 때문이 아니다 | 실패 기록 파일은 머리글만 있고, 159행 전부 status success·returncode 0이다 |
+| 계산 PC와 보고서 PC가 다르다 | 설정 파일의 절대경로가 다른 사용자 폴더를 가리킨다 |
+| 단일 수용체 구조, 고정 seed, 한 번의 탐색 설정으로 얻은 값이다 | protonation·호변체 처리와 탐색 설정에 따라 값이 달라질 수 있다 |
+
+도구 쪽 문제(GPU 미인식, 패키지 미설치, 경로)와 결과 쪽 한계(점수 불일치, 집합 불일치, 근거 부족)를 같은 문단에 섞지 않는다. 앞의 것은 고치면 사라지고 뒤의 것은 남는다.
+
+# 문체와 근거
+
+- 한국어 평서문(~다)으로 쓴다. 한 문단은 세 문장 이하다.
+- 수치는 "읽을 수 있는 파일"의 표에 있는 파일에서만 가져온다. 값이 없으면 "예측하지 않았다" 또는 "기록이 없다"고 쓴다.
+- 계산 결과를 실험값으로 바꾸어 말하지 않는다. affinity를 Kd로 환산하지 않고, 예측 pIC50을 실측 활성으로 쓰지 않고, ADMET 예측을 안전성 판정으로 쓰지 않고, Ro5 통과를 활성 유무로 쓰지 않고, 같은 골격을 같은 활성으로 쓰지 않는다.
+- "참고용입니다" 같은 면책 문구를 쓰지 않는다. 한계는 어떤 값이 어떤 조건에서 맞지 않았는지로 한 번만 쓴다.
+- 작업 과정("요청에 따라", "스크립트를 실행하여"), 파일 경로, 결과 폴더 안의 파일 이름을 본문에 쓰지 않는다. 부록의 재현 방법은 예외다.
+- **값의 출처를 본문에서 밝히지 않는다.** 어느 파일, 어느 열에서 가져왔는지 쓰지 않고 값만 쓴다.
+- **지시문 말투를 옮기지 않는다.** "~라고 쓴다", "~라고 쓰지 않는다", "~는 기재한다", "추정하지 않는다" 같은 문장은 지시이지 보고 내용이 아니다. 지시는 따르되 사실만 평서문으로 쓴다.
+- **그림과 표를 가리키는 문장을 쓰지 않는다.** "표 4에 정리한다", "그림 2는 이를 보여준다" 같은 문장을 넣지 말고 해석을 바로 쓴다. 절을 여는 문장도 마찬가지다.
+- 표와 그림에 있는 수치를 문장으로 다시 나열하지 않는다. 방향과 뜻만 쓴다.
+- affinity는 처음에 "결합 점수(affinity)"로 쓰고 이후 "affinity"로 쓴다. CNN pose score는 자세 신뢰도 점수이며 결합 세기가 아님을 처음 나올 때 한 번 쓴다. pIC50은 처음에 "예측 활성(pIC50)"으로 쓴다.
+- 하이픈은 보통 하이픈(`-`), 공백은 보통 공백만 쓴다. 줄바꿈 없는 하이픈(U+2011), 비분리 공백(U+00A0), 폭 없는 공백을 쓰지 않는다.
+
+# 중단 규칙
+
+아래에 하나라도 걸리면 보고서를 쓰지 말고 무엇이 어긋났는지 사람에게 알린다.
+
+- 필수 결과 파일이 없다.
+- 같은 값을 두 파일이 다르게 적고 있다.
+- 한 ID가 예상과 달리 중복돼 있다.
+- 두 점수의 열이 뒤바뀌었다.
+- 모델 출력을 실험 결과로 적은 문장이 있다.
+
+모든 수치는 근거 파일과 분모를 함께 확인한다. 성공과 실패를 합치지 않고 returncode를 함께 본다. API 키·토큰·개인 인증정보를 보고서와 저장소에 쓰지 않는다.
+
+# 재현 방법
+
+이 보고서를 다시 만들려면 저장소 루트에서 `opencode run "$(cat skill/screening-report/PROMPT.txt)"`를 실행한다. `PROMPT.txt`는 이 파일을 읽고 보고서를 쓰라는 지시이며, 보고서의 내용은 이 파일이 정한다. 보고서 문장을 고칠 일이 생기면 `report.md`가 아니라 이 파일이나 `PROMPT.txt`를 고치고 다시 생성한다.
+
+# 검사와 변환
+
+보고서를 쓴 뒤 아래 세 줄을 그대로 실행한다.
+
+- 부록 표 넣기: `python tools/insert_appendix_table.py`
+- 수치 검사: `python skill/screening-report/scripts/check_numbers.py --report report/report.md --dir experiment`
+- docx 변환: `python skill/screening-report/scripts/md_to_docx.py report/report.md report/report.docx`
+
+docx 변환에는 `python-docx`가 필요하다(`python -m pip install python-docx`). 이 파일을 쓴 PC에서는 시스템 python에 이 패키지가 없어 `"C:/Users/수진/Desktop/유기합성학/.venv-chem-ml/Scripts/python.exe"`를 대신 쓴다. 다른 PC에서는 패키지가 설치된 python이면 어느 것이든 된다.
+
+검사의 세 값(근거를 찾지 못한 수치, 보이지 않는 문자, 문체 규칙 위반)이 모두 0이 될 때까지 `report/report.md`를 고치고 다시 검사한다. 결과 파일을 고쳐 보고서에 맞추지 않는다. 세 값이 0이 된 뒤에 docx로 변환한다.
+
+# 완료 점검
+
+최종 답변에 다음을 쓴다.
+
+- 필수 내용 세 가지(표적과 근거, 모델 입력과 출력, 도킹·생성 결과와 한계)가 각각 몇 장·몇 절에 있는지
+- "저장소에 결과가 없는 것" 표의 항목을 어느 절에 어떻게 썼는지
+- `check_numbers.py` 결과(확인한 수치 수, 근거를 찾지 못한 수치 수, 보이지 않는 문자 수, 문체 규칙 위반 수). 뒤의 셋은 0이어야 한다
+- 참고문헌에 올린 항목 수와, 주소만 쓴 항목 수
+- 이번 생성에 쓴 추론 수준과 그 값을 2장에 썼는지
+- 본문 분량(12쪽 안팎 목표, 20쪽 상한). 확인하지 못했으면 그렇게 쓴다
+
+# 저장소 구조
 
 ```text
-experiment/                  # week 1-4 inputs and outputs
-skill/screening-report/      # this skill
-report/                      # Word/PDF deliverables
-tools/                       # scripts and checks
-docs/                        # handoff and target evidence
+experiment/                  # 주차별 입력·결과·구조 파일, report_stats.json
+experiment/activity_main_bace/   # 159개 활성 예측, 모델 지표, 연결표
+experiment/final_selection/      # 사후 ADMET 판정, 최종 검토 후보, 근거 묶음
+skill/screening-report/      # 이 파일, 재현용 PROMPT.txt, 검사·변환 스크립트
+report/                      # report.md, report.docx, figures/
+tools/                       # 분석·재현 스크립트
+docs/                        # 인계 문서, 표적 근거, 계획 슬라이드 텍스트
 ```

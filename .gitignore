@@ -36,3 +36,11 @@ Docker Desktop Installer.exe
 
 # Keep report source/deliverables tracked; exclude only temporary render artifacts
 report/rendered_pages/
+
+# OMC runtime state and local scratch
+.omc/
+check_out.txt
+
+# Google Drive 다운로드 중복본 (원본은 각 폴더에 있다)
+*-20261219T*-1-001/
+*-20261219T*-1-001.zip

@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "main_docked_n": 159,
+  "admet_qualified_n": 14,
+  "pareto_review_n": 10,
+  "final_ids_display_order": [
+    "CHEMBL3094059",
+    "CHEMBL3474286",
+    "CHEMBL4534315",
+    "CHEMBL2270423",
+    "CHEMBL4544438",
+    "CHEMBL481856",
+    "CHEMBL3742157",
+    "CHEMBL1353032",
+    "CHEMBL4522660",
+    "CHEMBL1456364"
+  ],
+  "rule": "Existing logS/ADMET filters, then non-dominated RF pIC50 max / affinity min / CNN pose max",
+  "display_order": "RF pIC50 descending, then ChEMBL ID; not a clinical superiority ranking",
+  "input_sha256": "a52c22eba7334a8c8fff17792ae96ed19f29e641fdec9085477d7e0638438b71",
+  "pose_kind": "Actual GNINA output mode 1, preserving original 3D coordinates"
+}

@@ -1,0 +1,302 @@
+{
+  "docking_main": {
+    "rows": 159,
+    "unique_ids": 159,
+    "status_success": 159,
+    "returncode_zero": 159,
+    "failure_rows": 0,
+    "worker1": 80,
+    "worker2": 79,
+    "affinity_min": -9.24,
+    "affinity_max": -4.26,
+    "affinity_mean": -6.61,
+    "affinity_median": -6.72,
+    "affinity_sd": 0.93,
+    "affinity_le_minus8": 11,
+    "affinity_le_minus7": 58,
+    "cnn_min": 0.1509,
+    "cnn_max": 0.9354,
+    "cnn_mean": 0.606,
+    "cnn_median": 0.618,
+    "cnn_ge_0p8": 23,
+    "pearson_affinity_cnn": 0.268,
+    "top_affinity": [
+      {
+        "chembl_id": "CHEMBL1186358",
+        "affinity_kcal_mol": -9.24,
+        "cnn_pose_score": 0.6991
+      },
+      {
+        "chembl_id": "CHEMBL184522",
+        "affinity_kcal_mol": -8.81,
+        "cnn_pose_score": 0.4206
+      },
+      {
+        "chembl_id": "CHEMBL12325",
+        "affinity_kcal_mol": -8.75,
+        "cnn_pose_score": 0.4525
+      },
+      {
+        "chembl_id": "CHEMBL4762239",
+        "affinity_kcal_mol": -8.38,
+        "cnn_pose_score": 0.5663
+      },
+      {
+        "chembl_id": "CHEMBL2048467",
+        "affinity_kcal_mol": -8.29,
+        "cnn_pose_score": 0.5517
+      },
+      {
+        "chembl_id": "CHEMBL6024409",
+        "affinity_kcal_mol": -8.17,
+        "cnn_pose_score": 0.5641
+      },
+      {
+        "chembl_id": "CHEMBL1590542",
+        "affinity_kcal_mol": -8.13,
+        "cnn_pose_score": 0.5095
+      },
+      {
+        "chembl_id": "CHEMBL4529103",
+        "affinity_kcal_mol": -8.1,
+        "cnn_pose_score": 0.2933
+      },
+      {
+        "chembl_id": "CHEMBL1338030",
+        "affinity_kcal_mol": -8.08,
+        "cnn_pose_score": 0.7208
+      },
+      {
+        "chembl_id": "CHEMBL5571615",
+        "affinity_kcal_mol": -8.06,
+        "cnn_pose_score": 0.5352
+      }
+    ],
+    "top_cnn": [
+      {
+        "chembl_id": "CHEMBL5594468",
+        "cnn_pose_score": 0.9354,
+        "affinity_kcal_mol": -6.88
+      },
+      {
+        "chembl_id": "CHEMBL4544438",
+        "cnn_pose_score": 0.9227,
+        "affinity_kcal_mol": -5.72
+      },
+      {
+        "chembl_id": "CHEMBL1992456",
+        "cnn_pose_score": 0.9121,
+        "affinity_kcal_mol": -5.11
+      },
+      {
+        "chembl_id": "CHEMBL3471843",
+        "cnn_pose_score": 0.8997,
+        "affinity_kcal_mol": -7.57
+      },
+      {
+        "chembl_id": "CHEMBL1456364",
+        "cnn_pose_score": 0.8952,
+        "affinity_kcal_mol": -5.98
+      },
+      {
+        "chembl_id": "CHEMBL2270423",
+        "cnn_pose_score": 0.8861,
+        "affinity_kcal_mol": -5.65
+      },
+      {
+        "chembl_id": "CHEMBL164106",
+        "cnn_pose_score": 0.883,
+        "affinity_kcal_mol": -7.42
+      },
+      {
+        "chembl_id": "CHEMBL4293944",
+        "cnn_pose_score": 0.8802,
+        "affinity_kcal_mol": -6.36
+      },
+      {
+        "chembl_id": "CHEMBL508011",
+        "cnn_pose_score": 0.8716,
+        "affinity_kcal_mol": -7.1
+      },
+      {
+        "chembl_id": "CHEMBL5542525",
+        "cnn_pose_score": 0.8689,
+        "affinity_kcal_mol": -7.11
+      }
+    ]
+  },
+  "screening": {
+    "solubility_rows": 442,
+    "solubility_unique_ids": 442,
+    "logS_pass_ge_minus4": 121,
+    "logS_min": -10.157,
+    "logS_max": -0.801,
+    "logS_mean": -4.643,
+    "admet_rows_in_repo": 3,
+    "admet_smiles_in_repo": [
+      "CCO",
+      "c1ccccc1",
+      "CC(=O)Oc1ccccc1C(=O)O"
+    ]
+  },
+  "set_overlap": {
+    "docking_ids_in_solubility_file": 154,
+    "docking_ids_not_in_solubility_file": [
+      "CHEMBL1456364",
+      "CHEMBL1526025",
+      "CHEMBL1992456",
+      "CHEMBL2030915",
+      "CHEMBL2270423"
+    ],
+    "docking_ids_in_logS_pass_set": 115,
+    "docking_ids_outside_logS_pass_set": 44
+  },
+  "reinvent": {
+    "sampled": 100,
+    "docked": 10,
+    "final_candidates": 8,
+    "docked_detail": [
+      {
+        "generated_index": 6,
+        "affinity_kcal_mol": -6.34,
+        "cnn_pose_score": 0.7726
+      },
+      {
+        "generated_index": 8,
+        "affinity_kcal_mol": -5.01,
+        "cnn_pose_score": 0.678
+      },
+      {
+        "generated_index": 19,
+        "affinity_kcal_mol": -5.25,
+        "cnn_pose_score": 0.8214
+      },
+      {
+        "generated_index": 32,
+        "affinity_kcal_mol": -4.02,
+        "cnn_pose_score": 0.8518
+      },
+      {
+        "generated_index": 48,
+        "affinity_kcal_mol": -4.53,
+        "cnn_pose_score": 0.8851
+      },
+      {
+        "generated_index": 59,
+        "affinity_kcal_mol": -4.66,
+        "cnn_pose_score": 0.6984
+      },
+      {
+        "generated_index": 61,
+        "affinity_kcal_mol": -6.11,
+        "cnn_pose_score": 0.6868
+      },
+      {
+        "generated_index": 66,
+        "affinity_kcal_mol": -6.14,
+        "cnn_pose_score": 0.8929
+      },
+      {
+        "generated_index": 73,
+        "affinity_kcal_mol": -5.52,
+        "cnn_pose_score": 0.9513
+      },
+      {
+        "generated_index": 89,
+        "affinity_kcal_mol": -6.1,
+        "cnn_pose_score": 0.7492
+      }
+    ],
+    "final_detail": [
+      {
+        "candidate_id": "REINVENT_006",
+        "final_rank": 1,
+        "affinity_kcal_mol": -6.34,
+        "cnn_pose_score": 0.7726
+      },
+      {
+        "candidate_id": "REINVENT_066",
+        "final_rank": 2,
+        "affinity_kcal_mol": -6.14,
+        "cnn_pose_score": 0.8929
+      },
+      {
+        "candidate_id": "REINVENT_061",
+        "final_rank": 3,
+        "affinity_kcal_mol": -6.11,
+        "cnn_pose_score": 0.6868
+      },
+      {
+        "candidate_id": "REINVENT_089",
+        "final_rank": 4,
+        "affinity_kcal_mol": -6.1,
+        "cnn_pose_score": 0.7492
+      },
+      {
+        "candidate_id": "REINVENT_073",
+        "final_rank": 5,
+        "affinity_kcal_mol": -5.52,
+        "cnn_pose_score": 0.9513
+      },
+      {
+        "candidate_id": "REINVENT_019",
+        "final_rank": 6,
+        "affinity_kcal_mol": -5.25,
+        "cnn_pose_score": 0.8214
+      },
+      {
+        "candidate_id": "REINVENT_008",
+        "final_rank": 7,
+        "affinity_kcal_mol": -5.01,
+        "cnn_pose_score": 0.678
+      },
+      {
+        "candidate_id": "REINVENT_059",
+        "final_rank": 8,
+        "affinity_kcal_mol": -4.66,
+        "cnn_pose_score": 0.6984
+      }
+    ],
+    "final_affinity_best": -6.34,
+    "final_affinity_worst": -4.66,
+    "final_cnn_best": 0.9513,
+    "final_cnn_worst": 0.678
+  },
+  "ro5_criterion": {
+    "molecular_weight_max": 500,
+    "logp_max": 5,
+    "hbd_max": 5,
+    "hba_max": 10,
+    "violations_allowed": 1
+  },
+  "environment": {
+    "chembl_release": 37,
+    "gnina": "v1.3.3 master:6fe1ce2",
+    "docker_desktop": "4.90.0",
+    "docker_engine": "29.7.2",
+    "gpu": "RTX 4060",
+    "gpu_driver": "610.88",
+    "gpu_in_container": false,
+    "rdkit": "2026.09.2",
+    "torch": "2.15.0+cpu",
+    "pandas": "3.1.1",
+    "chemprop": "2.3.1",
+    "transformers": "5.22.1",
+    "deepchem": "not installed",
+    "opencode": "1.19.5",
+    "esol_mlp_validation_mae": 0.7,
+    "redock_seed": 20261127,
+    "redock_exhaustiveness": 8,
+    "redock_modes": 9
+  },
+  "funnel": {
+    "chembl_rows": 2897819,
+    "hash_sample": 512,
+    "ro5_pass_violations_le_1": 453,
+    "ro5_fail": 59,
+    "scaffold_representatives": 442,
+    "logS_pass": 121,
+    "docked": 159,
+    "reinvent_final": 8
+  }
+}

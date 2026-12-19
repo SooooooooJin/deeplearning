@@ -1,0 +1,19 @@
+{
+  "requested_model": "upstage/solar-pro4",
+  "fresh_session_requested": true,
+  "completed_utc": "2026-12-19T10:25:33.386746+00:00",
+  "returncode": 0,
+  "session_ids": [],
+  "event_types": [],
+  "step_finish": [],
+  "input_sha256": {
+    "skill\\screening-report\\SKILL.md": "930fdffc488ada233db9156eb6fd35c00f5d74ed2da54536a24671b8c76b3143",
+    "skill\\screening-report\\references\\project-record.md": "44a81fd18b7bf3ff4faaae7446bf462c09b8ee13983c5334091bc7ff4bfead03",
+    "experiment\\final_selection\\report_evidence.json": "f31e1f41ab789a520880e99b8c68406cebf42608fee2302471047988a69c7ac1"
+  },
+  "prose_only": true,
+  "tables_and_figures": "Generated separately from audited CSV files",
+  "status": "FAIL",
+  "errors": [],
+  "stderr": "\u001b[0m\n> build · gpt-6.1-sol\n\u001b[0m\n"
+}

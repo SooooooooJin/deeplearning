@@ -1,0 +1,38 @@
+{
+  "abstract": [
+    "이 프로젝트는 알츠하이머병 표적인 BACE1과 EGFR 변이 양성 비소세포폐암을 대상으로 2,897,819개 화합물 배포 라이브러리를 가상 스크리닝한 기말 과제다. 핵심은 Bemis-Murcko 골격으로 정리한 후 용해도·ADMET·도킹·예측 활성을 종합해 검토 후보를 추린 것이다. 전체 라이브러리와 견본은 서로 다른 입력 범위이며, 본 과제는 고정 512 표본에서 450개 후보를 선택해 주 도킹 159개와 사후 ADMET 통과 14개, 세 지표 비지배 집합 10개로 이어졌다. 예측 활성은 주 도킹 159개 전원을 대상으로 5종 대체 모델로 보완했고, RF가 가장 우수했으나 이는 사전학습 GNN 실행 결과가 아니다."
+  ],
+  "target": [
+    "실제 주 도킹 표적은 알츠하이머병 관련 BACE1(UniProt P56817, CHEMBL4822)이며 억제 방향을 목표로 했다. 구조는 4FM7, 인간, 보고된 변이 없음, 1.56 Å, 리간드는 0UP(Compound 14g)다. 비교·백업 표적은 EGFR 변이 양성 비소세포폐암(NSCLC)의 EGFR(UniProt P00533, CHEMBL203)로 1M17 인간 WT kinase domain 2.60 Å 구조를 썼다. 질병·단백질·조절 방향·구조·출처를 한 흐름으로 연결했으며, EGFR은 표기로만 구분했다. BACE1 억제제의 효과 부족과 안전성 문제로 임상개발이 중단된 이력은 한계로 명시했다. 1M17의 WT 구조 검증을 EGFR 변이 특이적 효능으로 확대하지 않는다."
+  ],
+  "workflow": [
+    "1주차에 질병과 표적을 정하고 OpenCode 1.19.5와 Upstage Solar Pro 4 연결, Python/RDKit/PyTorch/Chemprop/transformers 버전, Docker·GNINA 컨테이너 정보를 기록했다. 2주차에 4FM7과 1M17의 chain A ATOM 레코드로 receptor를 만들고 0UP·AQ4를 분리해 native SDF를 만든 뒤 native ligand autobox, seed 20261127, exhaustiveness 8, num_modes 9, CNN scoring disabled로 재도킹했다. 3주차에 RDKit 구조 필터와 Murcko 골격을 적용해 Ro5 위반 ≤1을 남기고 골격당 대표를 뽑았으며, ESOL 용해도 모델과 BACE 대체 활성 모델, ADMET-AI 예측을 수행했다. 4주차에 12개 병렬 소규모 시험과 159개 주 도킹을 진행하고, 기존 필터 통과 집합에 사후 ADMET를 결합해 비지배 검토를 했다. REINVENT 생성·재필터·도킹도 별도 흐름으로 수행했다."
+  ],
+  "models": [
+    "BACE 활성은 수업 사전학습 GNN 3종의 checkpoint 실행이 확인되지 않아 MoleculeNet BACE 1,513개 기반 대체 회귀 모델 5종으로 수행했다. Murcko train 1,266/test 247, 골격 겹침 0 조건에서 Morgan RF(RF 200 trees, radius 2, 2048 bits, seed 13)가 holdout MAE 0.59118, R² 0.67656으로 가장 우수했고, ExtraTrees는 MAE 0.68478, MLP는 0.83665, SMILES TF-IDF/Ridge는 0.89459, ChemBERTa/Ridge는 0.87255였다. TF-IDF는 평가 시 어휘를 train에만 fit했고, ChemBERTa는 revision ed8a5374를 고정하고 encoder를 frozen 상태로 attention-mask mean pooling(특수 토큰 포함)을 썼다. RF를 사전 고정해 주 도킹 159개 전원을 예측했으며, predicted_IC50_nM은 pIC50의 단위 변환일 뿐 실측값이 아니다."
+  ],
+  "docking": [
+    "주 도킹 159개는 4FM7 receptor와 0UP native autobox(add 4)를 기준으로 SMILES→AddHs→EmbedMolecule(randomSeed=13, randomCoords)→UFF 최대 100회→SDF 전처리 후 GNINA v1.3.3, seed 20261214, exhaustiveness 8, num_modes 3, CNN fast/rescore로 수행했다. worker 1에 80개, worker 2에 79개 배정했고 성공 159, 실패 0, 중복 ID 0을 재집계했다. 대표는 출력 mode 1이며 affinity(kcal/mol, 낮을수록 유리)와 CNN pose score(0~1)는 별도 척도로 혼동·합산하지 않았다. affinity 단독 최상위는 CHEMBL1186358(−9.24 kcal/mol, CNN pose 0.6991), 활성 단독 1위는 CHEMBL4762239(RF pIC50 6.734643, 약 184.23 nM)지만 둘 다 기존 ADMET 기준을 통과하지 못해 최종 검토 집합에서 빠졌다."
+  ],
+  "selection": [
+    "검토 후보 선정은 주 도킹 159개 중 logS ≥−4 및 기존 프로젝트 ADMET 기준(독성 5개 <0.5, 흡수 3개 ≥0.5)을 통과한 집합에서 RF pIC50 최대화, mode-1 affinity 최소화, CNN pose 최대화의 비지배 집합을 남기는 방식이었다. 후보 B가 A보다 세 지표 모두 불리하지 않고 적어도 하나에서 더 좋으면 B가 A를 지배하며, 정수 개수를 맞추려고 임계값이나 가중합을 추가하지 않았다. 이번 분석은 159개 각각의 ADMET 원본을 ID와 구조로 연결해 사후 통과 14개를 재계산한 흐름이므로 159→14→10은 사후 선별의 한 흐름이다. 비지배 10개가 모두 강한 활성이라는 뜻이 아니며, RF pIC50가 낮은 물질도 다른 지표와 상충해 남는다. CHEMBL3474286(pIC50 6.085596, affinity −7.13, CNN pose 0.7346)은 균형을 보여주는 예시일 뿐 확정 최우수나 임상 후보라고 쓰지 않는다."
+  ],
+  "structures": [
+    "최종 검토 10개 후보의 2D 구조 그림은 분자 연결과 골격을 보여주는 용도로 만들고, 실제 GNINA 출력 mode 1의 3D pose는 별도로 보존된 SDF와 로그로 추적한다. 2D 구조 목록과 docked pose를 같은 파일로 간주하지 않으며, 최종 10개 후보의 구조 표시는 ID와 scaffold 정보로 정리하고 긴 SMILES·ID 목록은 본문 표에 포함하지 않는다. pose는 실제 도킹 출력 좌표이므로 결합 방향 해석에는 친화도·CNN pose 점수와 함께 봐야 하며, 그림 존재만으로 수치가 맞다고 보지 않는다."
+  ],
+  "admet": [
+    "ADMET 예측은 ADMET-AI의 공식 pretrained 모델로 SMILES만 입력했고 추가 학습은 없었다. 프로젝트 필터는 AMES, Carcinogens_Lagunin, ClinTox, DILI, hERG를 모두 <0.5, HIA_Hou, Bioavailability_Ma, PAMPA_NCATS를 모두 ≥0.5, 용해도는 ≥−4로 설정했다. 이 기준을 적용한 소규모 후보는 14개였고, 본 과제에서는 주 도킹 159개 각각을 ADMET 원본과 ID·구조로 연결해 사후 통과 14개를 재계산했다. 예측값은 실험 안전성·흡수·BBB 통과의 확정값이 아니며, BACE1 후보의 뇌 노출은 별도 평가가 필요하다. 연속 회귀 endpoint나 percentile 기반 지표에 0.5 기준을 무비판적으로 적용하지 않는다."
+  ],
+  "uncertainty": [
+    "대체 회귀 모델은 사전학습 GNN checkpoint가 아니라 제한된 holdout 평가 기반이며, 단일 scaffold split과 내부 early-stopping 검증에 의존한다. 후보와 학습 데이터의 exact 구조 겹침은 0/159, 학습에 존재하는 골격은 5/159로 최근접 Morgan Tanimoto는 적용 범위 참고일 뿐 신뢰구간이나 예측 정확도 보증이 아니다. 활성 순위와 도킹 순위는 서로 다른 척도이며 합산 점수를 만들지 않았다. BACE1 억제제는 임상 개발 한계와 안전성 문제가 보고된 영역이고, BBB 관련 지표는 현재 필터에 포함되지 않아 뇌 노출 결론은 따로 내야 한다. 예측 IC50(nM)은 pIC50의 단위 변환이며 실험 효능·선택성·임상 안전성 확정 문장은 쓰지 않는다."
+  ],
+  "reinvent": [
+    "REINVENT 4.8.24로 PubChem prior를 써서 num_smiles=100, unique_molecules=true, randomize_smiles=true로 샘플링했으며 설정에 명시적 sampling seed가 없어 동일 분자 재생성을 보장하지 않는다. 요청 100개는 sanitize invalid 6개가 제거돼 CSV 94행이 됐고, canonical 중복 7개를 뺀 유효·고유 87개를 얻었다. 87개 중 ADMET 통과 10개, 용해도 통과 41개, 교집합 10개를 도킹 후보로 정하고 동일 4FM7 조건(seed 20261214, num_modes 3, CNN fast/rescore)으로 도킹했다. 최종은 교집합 도킹 10개 중 mode-1 affinity 오름차순 상위 8개이며, 원래 finalize 코드는 정렬 전 head(10)였으므로 활성 점수 상위로 정렬했다고 주장하지 않는다. 생성 로그에 prior invalid hash 오류가 있으나 샘플링은 완료됐고, 이를 모델 무결성 검증 완료로 쓰지 않는다."
+  ],
+  "generated_structures": [
+    "최종 생성 후보 8개의 2D 구조 그림은 분자 구조를 보여주기 위한 용도이고, SMILES로 다시 만든 최종 SDF는 구조 목록이지 원래 docked 3D pose 파일이 아니다. 실제 3D pose는 reinvent_docking/outputs 아래 source_row별 SDF에서 확인해야 하며, 그림·SMILES 목록·실제 pose를 같은 근거로 묶지 않는다. 2D 그림과 구조 목록만으로는 도킹 친화도나 pose 품질을 대변하지 않으며, 각 후보의 친화도·CNN pose·logS·SMILES·판정은 보존 CSV에서 ID로 추적할 수 있다."
+  ],
+  "reproducibility": [
+    "이번 작업에서는 주 도킹 159개 전원에 대한 BACE 대체 모델 5종의 재학습·예측과 독립 검산을 실제로 수행했고, 로컬 새 Solar 세션 본문 생성도 실행했다. 반면 새 clone에서 같은 입력 ID·단계별 수·후보별 표·출처를 완전히 다시 만들어 새 Solar 세션으로 재생하는 검증은 아직 미검증이다. 따라서 로컬 새 본문 생성과 전체 clone 재생 검정은 다른 완료 조건이며, 이번 검산을 기존 자료 일관성 확인에만 해당하는 작업으로 축소하지 않는다. 문장까지 같을 필요는 없지만 입력·단계 수·후보별 표·출처가 재현돼야 재생 완료로 본다."
+  ]
+}
