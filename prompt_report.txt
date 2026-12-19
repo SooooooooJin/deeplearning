@@ -14,20 +14,20 @@ skill/screening-report/SKILL.md 를 처음부터 끝까지 읽고 그 규칙대�
 - SKILL.md 의 "저장소에 결과가 없는 것" 표에 있는 항목은 수치를 쓰지 말고 없다는 사실만 해당 절에 쓴다. 다른 값으로 채우지 마.
 - 4장(고찰)에는 SKILL.md 의 "4장(고찰)에 들어갈 근거" 표에 있는 항목을 하나도 빠뜨리지 않고 쓴다.
 - 그림은 report/figures/ 에 아홉 개가 있다. 그 중 그림 7(최종 후보 10개 구조)과 그림 9(생성 후보 8개 구조)는 반드시 넣고, 3.6 과 3.7 에서 구조의 특징을 설명해.
-- 그림은 SKILL.md 의 "그림" 표에 적힌 자리에 넣고, 캡션을 단다.
+- 그림은 SKILL.md 의 "그림" 표에 적힌 자리에 넣는다. **각 그림은 `![그림 N. 설명](figures/<파일명>){width=14}` 줄을 먼저 쓰고, 빈 줄 뒤에 `그림 N. 설명` 캡션 줄을 쓴다.** 캡션만 쓰면 docx 에 그림이 안 들어간다. 아홉 장 전부 이렇게 넣어.
 - 3.7 은 REINVENT 로 ChEMBL 목록 밖의 화학 공간을 넓힌 과정이다. 왜 넓혔고 어떻게 넓혔는지를 쓴다.
 
-부록 B(본 도킹 전체 목록)의 159행 표는 직접 쓰지 마. 제목 아래에 `<!-- appendix-docking-table -->` 한 줄만 두면 아래 명령이 결과 파일에서 표를 만들어 넣는다.
+본 도킹 159행 전체 목록은 보고서에 넣지 마. 부록은 A 재현 방법과 B 용어집 둘뿐이다. 159행 목록이 저장소 결과 파일에 있다는 사실만 재현 방법에서 한 문장으로 밝혀.
 
 보고서에 SKILL.md 의 문장을 그대로 옮기지 마. SKILL.md 에는 "~라고 쓰지 않는다", "추정하지 않는다", "표 3에 정리한다" 같은 작성 지시가 들어 있다. 지시는 따르되 보고서에는 사실만 평서문으로 쓴다.
 
 검사와 변환은 아래 세 줄을 그대로 실행한다. 맨 앞에 python 을 덧붙이지 않는다.
 
-- 부록 표 넣기: python tools/insert_appendix_table.py
+- 그림 검사: python skill/screening-report/scripts/check_figures.py --report report/report.md --figures report/figures
 - 수치 검사: python skill/screening-report/scripts/check_numbers.py --report report/report.md --dir experiment
 - docx 변환: "C:/Users/수진/Desktop/유기합성학/.venv-chem-ml/Scripts/python.exe" skill/screening-report/scripts/md_to_docx.py report/report.md report/report.docx
 
-수치 검사의 세 값(근거를 찾지 못한 수치, 보이지 않는 문자, 문체 규칙 위반)이 모두 0 이 될 때까지 report/report.md 를 고치고 다시 검사한다. 결과 파일을 고쳐 보고서에 맞추지 않는다. 세 값이 0 이 된 뒤에 docx 로 변환한다.
+그림 검사가 통과하고 수치 검사의 세 값(근거를 찾지 못한 수치, 보이지 않는 문자, 문체 규칙 위반)이 모두 0 이 될 때까지 report/report.md 를 고치고 다시 검사한다. 결과 파일을 고쳐 보고서에 맞추지 않는다. 세 값이 0 이 된 뒤에 docx 로 변환한다.
 
 마지막에 SKILL.md 의 "완료 점검" 항목에 답해.
 
