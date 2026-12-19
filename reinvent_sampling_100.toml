@@ -1,0 +1,9 @@
+run_type = "sampling"
+device = "cpu"
+
+[parameters]
+model_file = "C:/Users/DS/Desktop/딥러닝/REINVENT4_PubChem_Prior_Bundle/reinvent_pubchem.prior"
+output_file = "C:/Users/DS/Desktop/딥러닝/reinvent_generated_100.csv"
+num_smiles = 100
+unique_molecules = true
+randomize_smiles = true

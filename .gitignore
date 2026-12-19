@@ -1,0 +1,38 @@
+# Secrets and local configuration
+.env
+.env.*
+*.pem
+*.key
+*.token
+auth.json
+credentials.json
+
+# Python and editor caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+.idea/
+.vscode/
+
+# Node dependencies and local installers
+node_modules/
+Docker Desktop Installer.exe
+
+# Large models, datasets and temporary scratch
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+*.zip
+*.tar
+*.gz
+*.log
+*.tmp
+*.bak
+
+# Keep report source/deliverables tracked; exclude only temporary render artifacts
+report/rendered_pages/
