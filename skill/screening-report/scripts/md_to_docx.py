@@ -265,6 +265,14 @@ def convert(md_path, out_path):
             doc.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
             doc.paragraphs[-1].paragraph_format.keep_with_next = True
             doc.paragraphs[-1].paragraph_format.line_spacing = 1.0   # 배수 줄간격이 그림 높이를 늘리지 않게 한다
+            # 바로 다음 줄이 같은 캡션이면 alt 글자로 캡션을 또 만들지 않는다.
+            # 둘 다 넣으면 docx 에 "그림 N. …" 이 두 번 찍힌다.
+            j = i + 1
+            while j < len(lines) and not lines[j].strip():
+                j += 1
+            nxt = lines[j].strip() if j < len(lines) else ""
+            if nxt == m.group(1).strip():
+                i = j
             cap = doc.add_paragraph()
             add_runs(cap, m.group(1), size=11, color=GRAY)
             cap.alignment = WD_ALIGN_PARAGRAPH.CENTER

@@ -1,0 +1,280 @@
+{
+  "final_10": [
+    {
+      "id": "CHEMBL3094059",
+      "ring_count": 2,
+      "aromatic_rings": 0,
+      "aliphatic_rings": 2,
+      "ring_N": 2,
+      "total_N": 2,
+      "heavy_atoms": 13,
+      "mw": 182.3,
+      "groups": [
+        "piperidine",
+        "amide",
+        "carbonyl"
+      ]
+    },
+    {
+      "id": "CHEMBL3474286",
+      "ring_count": 3,
+      "aromatic_rings": 1,
+      "aliphatic_rings": 2,
+      "ring_N": 3,
+      "total_N": 4,
+      "heavy_atoms": 25,
+      "mw": 346.4,
+      "groups": [
+        "piperidine",
+        "amide",
+        "ether",
+        "carbonyl",
+        "aromatic_N_hetero"
+      ]
+    },
+    {
+      "id": "CHEMBL4534315",
+      "ring_count": 1,
+      "aromatic_rings": 0,
+      "aliphatic_rings": 1,
+      "ring_N": 2,
+      "total_N": 2,
+      "heavy_atoms": 16,
+      "mw": 228.3,
+      "groups": [
+        "amide",
+        "ether",
+        "carbonyl"
+      ]
+    },
+    {
+      "id": "CHEMBL2270423",
+      "ring_count": 0,
+      "aromatic_rings": 0,
+      "aliphatic_rings": 0,
+      "ring_N": 0,
+      "total_N": 3,
+      "heavy_atoms": 21,
+      "mw": 335.5,
+      "groups": [
+        "amide",
+        "carbonyl"
+      ]
+    },
+    {
+      "id": "CHEMBL4544438",
+      "ring_count": 2,
+      "aromatic_rings": 0,
+      "aliphatic_rings": 2,
+      "ring_N": 2,
+      "total_N": 3,
+      "heavy_atoms": 18,
+      "mw": 253.4,
+      "groups": [
+        "pyrrolidine",
+        "amide",
+        "carbonyl"
+      ]
+    },
+    {
+      "id": "CHEMBL481856",
+      "ring_count": 3,
+      "aromatic_rings": 0,
+      "aliphatic_rings": 3,
+      "ring_N": 0,
+      "total_N": 1,
+      "heavy_atoms": 23,
+      "mw": 323.4,
+      "groups": [
+        "ester",
+        "ether",
+        "carbonyl",
+        "hydroxyl"
+      ]
+    },
+    {
+      "id": "CHEMBL3742157",
+      "ring_count": 7,
+      "aromatic_rings": 0,
+      "aliphatic_rings": 7,
+      "ring_N": 0,
+      "total_N": 0,
+      "heavy_atoms": 28,
+      "mw": 392.4,
+      "groups": [
+        "ester",
+        "ether",
+        "carbonyl",
+        "hydroxyl"
+      ]
+    },
+    {
+      "id": "CHEMBL1353032",
+      "ring_count": 3,
+      "aromatic_rings": 1,
+      "aliphatic_rings": 2,
+      "ring_N": 1,
+      "total_N": 2,
+      "heavy_atoms": 19,
+      "mw": 260.3,
+      "groups": [
+        "piperidine",
+        "amide",
+        "ether",
+        "carbonyl"
+      ]
+    },
+    {
+      "id": "CHEMBL4522660",
+      "ring_count": 3,
+      "aromatic_rings": 1,
+      "aliphatic_rings": 2,
+      "ring_N": 4,
+      "total_N": 4,
+      "heavy_atoms": 18,
+      "mw": 248.4,
+      "groups": [
+        "piperidine",
+        "pyrrolidine",
+        "aromatic_N_hetero"
+      ]
+    },
+    {
+      "id": "CHEMBL1456364",
+      "ring_count": 3,
+      "aromatic_rings": 1,
+      "aliphatic_rings": 2,
+      "ring_N": 2,
+      "total_N": 2,
+      "heavy_atoms": 14,
+      "mw": 188.2,
+      "groups": [
+        "hydroxyl"
+      ]
+    }
+  ],
+  "reinvent_8": [
+    {
+      "id": "",
+      "ring_count": 1,
+      "aromatic_rings": 0,
+      "aliphatic_rings": 1,
+      "ring_N": 0,
+      "total_N": 2,
+      "heavy_atoms": 19,
+      "mw": 272.4,
+      "groups": [
+        "amide",
+        "ether",
+        "carbonyl",
+        "hydroxyl"
+      ]
+    },
+    {
+      "id": "",
+      "ring_count": 3,
+      "aromatic_rings": 1,
+      "aliphatic_rings": 2,
+      "ring_N": 4,
+      "total_N": 4,
+      "heavy_atoms": 16,
+      "mw": 242.3,
+      "groups": [
+        "pyrrolidine",
+        "piperazine",
+        "sulfonyl",
+        "aromatic_N_hetero"
+      ]
+    },
+    {
+      "id": "",
+      "ring_count": 3,
+      "aromatic_rings": 1,
+      "aliphatic_rings": 2,
+      "ring_N": 1,
+      "total_N": 2,
+      "heavy_atoms": 18,
+      "mw": 248.3,
+      "groups": [
+        "piperidine",
+        "pyrrolidine",
+        "amide",
+        "carbonyl",
+        "halogen"
+      ]
+    },
+    {
+      "id": "",
+      "ring_count": 2,
+      "aromatic_rings": 1,
+      "aliphatic_rings": 1,
+      "ring_N": 2,
+      "total_N": 3,
+      "heavy_atoms": 18,
+      "mw": 249.4,
+      "groups": [
+        "amide",
+        "carbonyl",
+        "aromatic_N_hetero"
+      ]
+    },
+    {
+      "id": "",
+      "ring_count": 1,
+      "aromatic_rings": 1,
+      "aliphatic_rings": 0,
+      "ring_N": 1,
+      "total_N": 2,
+      "heavy_atoms": 14,
+      "mw": 190.3,
+      "groups": [
+        "aromatic_N_hetero"
+      ]
+    },
+    {
+      "id": "",
+      "ring_count": 2,
+      "aromatic_rings": 1,
+      "aliphatic_rings": 1,
+      "ring_N": 3,
+      "total_N": 4,
+      "heavy_atoms": 14,
+      "mw": 194.2,
+      "groups": [
+        "amide",
+        "carbonyl",
+        "aromatic_N_hetero"
+      ]
+    },
+    {
+      "id": "",
+      "ring_count": 2,
+      "aromatic_rings": 0,
+      "aliphatic_rings": 2,
+      "ring_N": 0,
+      "total_N": 0,
+      "heavy_atoms": 12,
+      "mw": 168.2,
+      "groups": [
+        "ester",
+        "ether",
+        "carbonyl",
+        "hydroxyl"
+      ]
+    },
+    {
+      "id": "",
+      "ring_count": 1,
+      "aromatic_rings": 1,
+      "aliphatic_rings": 0,
+      "ring_N": 0,
+      "total_N": 1,
+      "heavy_atoms": 14,
+      "mw": 211.7,
+      "groups": [
+        "hydroxyl",
+        "halogen"
+      ]
+    }
+  ]
+}

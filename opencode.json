@@ -3,7 +3,8 @@
   "permission": {
     "edit": {
       "*": "deny",
-      "*report.md": "allow"
+      "*report.md": "allow",
+      "*report_solar.md": "allow"
     },
     "bash": {
       "*": "deny",

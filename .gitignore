@@ -44,3 +44,6 @@ check_out.txt
 # Google Drive 다운로드 중복본 (원본은 각 폴더에 있다)
 *-20261219T*-1-001/
 *-20261219T*-1-001.zip
+
+# Word lock files
+~$*
